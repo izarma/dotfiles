@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# dots: dotfiles helper for ~/dotfiles + GNU stow
+# A "package" is any top-level dir in ~/dotfiles containing a dot-entry
+# (e.g. alacritty/.config/alacritty or git/.gitconfig
+
+set -euo pipefail
+
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+TARGET="${TARGET:-$HOME}"
+
+usage() {
+  cat <<'USAGE'
+dots — dotfiles helper (GNU stow)
+
+  dots add <name>...    move ~/.config/<name> into ~/dotfiles as a package and stow it
+  dots drop <name>...   unstow packages (repo copies stay untouched)
+  dots sync [name...]   stow -R all (or named) packages — new machines, after restructuring
+  dots list             show packages and their stow status
+  dots save [message]   git add -A; commit if changed; push if a remote is configured
+USAGE
+}
+
+err()  { printf 'dots: %s\n' "$*" >&2; }
+info() { printf 'dots: %s\n' "$*"; }
+
+[ -d "$DOTFILES" ] || { err "dotfiles dir not found: $DOTFILES"; exit 1; }
+cd "$DOTFILES"
+DOTFILES="$(pwd -P)"
+
+run_stow() { stow -d "$DOTFILES" -t "$TARGET" "$@"; }
+
+# package names must be simple: no slashes, no leading dot/dash
+check_name() {
+  [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
+}
+
+# a package dir contains at least one dot-entry (.config, .gitconfig, ...)
+is_pkg() { compgen -G "$1/.*" >/dev/null; }
+
+all_pkgs() {
+  local d
+  for d in */; do
+    if is_pkg "${d%/}"; then printf '%s\n' "${d%/}"; fi
+  done
+}
+
+# stowed = every file under the package's dot-entries resolves from $TARGET
+# back to the repo (works for directory links and per-file links)
+stowed() {
+  local f found=1
+  while IFS= read -r -d '' f; do
+    [ "$TARGET/${f#"$1"/}" -ef "$f" ] || return 1
+    found=0
+  done < <(find "$1"/.[!.]* \( -type f -o -type l \) \
+             ! -name .gitignore ! -name .gitmodules ! -name '*~' -print0 2>/dev/null)
+  return "$found"
+}
+
+cmd_add() {
+  [ $# -gt 0 ] || { err "add needs at least one name"; usage; exit 1; }
+  local name src rc=0
+  for name in "$@"; do
+    name="${name%/}"
+    if ! check_name "$name"; then
+      err "add: invalid name '$name'"
+      rc=1
+      continue
+    fi
+    src="$TARGET/.config/$name"
+    if [ -d "$name" ]; then
+      if stowed "$name"; then
+        info "$name: already stowed"
+      else
+        # never --adopt: it overwrites the repo copy with the live one
+        if run_stow "$name"; then
+          :
+        else
+          err "$name: if stow reported a conflict, back up or merge that file, then retry"
+          rc=1
+        fi
+      fi
+    elif [ -L "$src" ]; then
+      err "add: $src is already a symlink, skipping"
+      rc=1
+    elif [ -e "$src" ]; then
+      info "$name: creating package from $src"
+      mkdir -p "$name/.config"
+      mv "$src" "$name/.config/"
+      if run_stow "$name"; then
+        :
+      else
+        err "$name: stow failed after moving the config; inspect it inside the repo"
+        rc=1
+      fi
+    else
+      err "add: nothing to track for '$name' ($src not found)"
+      rc=1
+    fi
+  done
+  return "$rc"
+}
+
+cmd_drop() {
+  [ $# -gt 0 ] || { err "drop needs at least one name"; usage; exit 1; }
+  local name
+  for name in "$@"; do
+    if ! check_name "$name"; then
+      err "drop: invalid name '$name'"
+      exit 1
+    fi
+  done
+  run_stow -D "$@" || { err "drop: stow failed"; exit 1; }
+}
+
+cmd_sync() {
+  local pkgs=("$@")
+  if [ $# -gt 0 ]; then
+    local name
+    for name in "$@"; do
+      if ! check_name "$name"; then
+        err "sync: invalid name '$name'"
+        exit 1
+      fi
+    done
+  else
+    mapfile -t pkgs < <(all_pkgs)
+  fi
+  [ "${#pkgs[@]}" -gt 0 ] || { err "sync: no packages found in $DOTFILES"; exit 1; }
+  # a missing ~/.config would otherwise become a symlink into the repo
+  mkdir -p "$TARGET/.config"
+  run_stow -R "${pkgs[@]}" || { err "stow reported conflicts; resolve them, then re-run dots sync"; exit 1; }
+}
+
+cmd_list() {
+  local pkg status
+  while IFS= read -r pkg; do
+    if stowed "$pkg"; then status='stowed'; else status='NOT stowed'; fi
+    printf '%-16s %s\n' "$pkg" "$status"
+  done < <(all_pkgs)
+}
+
+cmd_save() {
+  local msg="${*:-dots sync $(date '+%Y-%m-%d %H:%M')}"
+  git add -A
+  if git diff --cached --quiet; then
+    info "nothing to commit"
+  else
+    git commit -m "$msg"
+  fi
+  if [ -z "$(git remote)" ]; then
+    info "no git remote configured yet, skipping push"
+  elif git rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
+    git push
+  else
+    git push -u "$(git remote | head -1)" HEAD
+  fi
+}
+
+cmd="${1:-}"
+[ $# -eq 0 ] || shift
+case "$cmd" in
+  add)     cmd_add "$@" ;;
+  drop)    cmd_drop "$@" ;;
+  sync)    cmd_sync "$@" ;;
+  list)    cmd_list ;;
+  save)    cmd_save "$@" ;;
+  install) cmd_install ;;
+  -h|--help|'') usage ;;
+  *) err "unknown command: $cmd"; usage; exit 1 ;;
+esac
