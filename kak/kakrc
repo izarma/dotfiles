@@ -1,0 +1,15 @@
+add-highlighter global/number-lines number-lines -relative -hlcursor -separator "  " -cursor-separator " |"
+add-highlighter global/matching show-matching
+
+set-option global tabstop 4
+set-option global scrolloff 8,3
+
+# Wayland clipboard
+hook global RegisterModified '"' %{
+    nop %sh{
+        printf "%s" "$kak_main_reg_dquote" | wl-copy --foreground > /dev/null 2>&1 &
+    }
+}
+
+map global normal p '!wl-paste --no-newline<ret>'
+map global normal P '<a-!>wl-paste --no-newline<ret>'
