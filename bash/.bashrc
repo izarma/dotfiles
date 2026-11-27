@@ -3,7 +3,7 @@
 #
 
 # 1. Environment
-for d in "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/Applications/depot_tools"; do
+for d in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
   [[ -d $d && :$PATH: != *":$d:"* ]] && PATH="$d:$PATH"
 done
 unset d
@@ -33,10 +33,10 @@ shopt -s histappend
 
 # 4. Aliases
 if command -v eza >/dev/null; then
-  alias ls='eza -al --color=always --group-directories-first --icons=always'
-  alias la='eza -a --color=always --group-directories-first --icons=always'
-  alias ll='eza -l --color=always --group-directories-first --icons=always'
-  alias lt='eza -aT --color=always --group-directories-first --icons=always'
+  alias ls='eza -al --color=always --group-directories-first --icons=auto'
+  alias la='eza -a --color=always --group-directories-first --icons=auto'
+  alias ll='eza -l --color=always --group-directories-first --icons=auto'
+  alias lt='eza -aT --color=always --group-directories-first --icons=auto'
   alias l.="eza -a | grep -e '^\.'"
 else
   alias ls='ls --color=auto'
@@ -47,8 +47,6 @@ else
 fi
 
 alias grep='grep --color=auto'
-alias egrep='grep -E --color=auto'   # GNU grep >= 3.8 deprecates the binary
-alias fgrep='grep -F --color=auto'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
@@ -101,14 +99,6 @@ __done_window() {
     out=$(niri msg --json focused-window 2>/dev/null) || return
     re='"id"[[:space:]]*:[[:space:]]*([0-9]+)'
     [[ $out =~ $re ]] && printf '%s\n' "${BASH_REMATCH[1]}"
-  elif [[ $HYPRLAND_INSTANCE_SIGNATURE ]] && command -v hyprctl >/dev/null; then
-    hyprctl activewindow 2>/dev/null | awk '/^Window /{print $2}'
-  elif [[ $SWAYSOCK ]] && command -v swaymsg >/dev/null && command -v jq >/dev/null; then
-    swaymsg -t get_tree 2>/dev/null | jq '.. | objects | select(.focused? == true) | .id'
-  elif [[ $XDG_SESSION_TYPE == x11 ]] && command -v xprop >/dev/null; then
-    xprop -root _NET_ACTIVE_WINDOW 2>/dev/null
-  elif [[ $XDG_CURRENT_DESKTOP == *KDE* ]] && command -v kdotool >/dev/null; then
-    kdotool getactivewindow 2>/dev/null
   fi
 }
 
@@ -216,14 +206,19 @@ fi
 #
 # Secure git prompt. Single quotes prevent double-evaluation of malicious branch names.
 __git_segment=''
-if [[ -r /usr/share/git/completion/git-prompt.sh ]]; then
-  . /usr/share/git/completion/git-prompt.sh
-  GIT_PS1_SHOWDIRTYSTATE=1
-  GIT_PS1_SHOWSTASHSTATE=1
-  GIT_PS1_SHOWUNTRACKEDFILES=1
-  GIT_PS1_SHOWUPSTREAM=auto
-  __git_segment='\[\e[90m\]$(__git_ps1 " (%s)")\[\e[0m\]'
-fi
+for __git_prompt in /usr/share/git/completion/git-prompt.sh \
+                    /usr/lib/git-core/git-sh-prompt; do
+  if [[ -r $__git_prompt ]]; then
+    . "$__git_prompt"
+    GIT_PS1_SHOWDIRTYSTATE=1
+    GIT_PS1_SHOWSTASHSTATE=1
+    GIT_PS1_SHOWUNTRACKEDFILES=1
+    GIT_PS1_SHOWUPSTREAM=auto
+    __git_segment='\[\e[90m\]$(__git_ps1 " (%s)")\[\e[0m\]'
+    break
+  fi
+done
+unset __git_prompt
 
 __bash_prompt() {
   local status=$? dur='' color=35
@@ -249,5 +244,11 @@ __bash_prompt() {
   PROMPT_COMMAND="__bash_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 
 # 7. Greeting & Final Attach
-command -v fastfetch >/dev/null && fastfetch
+if [[ -z $SSH_CONNECTION ]] && command -v fastfetch >/dev/null; then
+  __fastfetch_stamp=${XDG_RUNTIME_DIR:-/tmp}/fastfetch-${UID}-${XDG_SESSION_ID:-session}
+  if (set -o noclobber; > "$__fastfetch_stamp") 2>/dev/null; then
+    fastfetch
+  fi
+  unset __fastfetch_stamp
+fi
 [[ ${BLE_VERSION-} ]] && ble-attach

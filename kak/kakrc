@@ -7,9 +7,15 @@ set-option global scrolloff 8,3
 # Wayland clipboard
 hook global RegisterModified '"' %{
     nop %sh{
-        printf "%s" "$kak_main_reg_dquote" | wl-copy --foreground > /dev/null 2>&1 &
+        if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then
+            printf "%s" "$kak_main_reg_dquote" | wl-copy --foreground > /dev/null 2>&1 &
+        fi
     }
 }
 
-map global normal p '!wl-paste --no-newline<ret>'
-map global normal P '<a-!>wl-paste --no-newline<ret>'
+evaluate-commands %sh{
+    if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-paste >/dev/null 2>&1; then
+        echo 'map global normal p "!wl-paste --no-newline<ret>"'
+        echo 'map global normal P "<a-!>wl-paste --no-newline<ret>"'
+    fi
+}
