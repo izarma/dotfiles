@@ -7,6 +7,10 @@ for d in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
   [[ -d $d && :$PATH: != *":$d:"* ]] && PATH="$d:$PATH"
 done
 unset d
+export EDITOR=kak VISUAL=kak
+export PAGER=less LESS="-R" LESSHISTFILE=-
+export TERMINAL=alacritty
+export DOTFILES="$HOME/dotfiles"
 if command -v bat >/dev/null && command -v col >/dev/null; then
   export MANROFFOPT="-c"
   export MANPAGER="sh -c 'col -bx | bat -l man -p'"

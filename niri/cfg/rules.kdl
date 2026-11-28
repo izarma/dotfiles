@@ -1,6 +1,7 @@
     window-rule {
-        geometry-corner-radius 20 // Set every window radius to 20
+        geometry-corner-radius 6 // Set every window radius to 20
         clip-to-geometry true
+        draw-border-with-background false
     }
 
     window-rule {
@@ -40,6 +41,6 @@
         match namespace="^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
         background-effect {
           xray false
-          // blur false
+          blur false
         }
     }

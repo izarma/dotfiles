@@ -3,6 +3,7 @@ add-highlighter global/matching show-matching
 
 set-option global tabstop 4
 set-option global scrolloff 8,3
+set-option global autoreload yes
 
 # Wayland clipboard
 hook global RegisterModified '"' %{
