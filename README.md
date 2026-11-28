@@ -16,19 +16,7 @@ One editor, one multiplexer, one palette, one clipboard, across workstations & s
 | Terminal    | alacritty       | workstation |
 | Compositor  | niri + noctalia | workstation |
 
-### Dependencies by role
-- servers: `tmux kakoune git stow` + optional `fzf`
-- workstation: the above + `alacritty niri noctalia ble.sh eza wl-clipboard fzf`
+## Docs
 
-### Tmux sessions
-
-- `Mod+Return` and SSH logins attach to the first session in (`main`, `main-2`, ...).
-  `Mod+Alt+Return` opens Alacritty without tmux. Set `NO_TMUX=1` to skip SSH
-  auto-attach; the server must accept that variable.
-- `prefix f` picks a project directory with `fzf`; without it, tmux shows the
-  session tree. `tmux-sessionizer <dir>` creates or switches to a session for
-  that directory without `fzf`.
-  Session names follow directory paths: `~/api` becomes `api`, and
-  `~/work/api` becomes `work/api`.
-- `prefix s` lists sessions; `prefix L` returns to the last one. Sessions
-  already attached elsewhere share the same view.
+- [`_docs/setup.md`](_docs/setup.md) — install dependencies and stow the configs.
+- [`_docs/cheatsheet.md`](_docs/cheatsheet.md) — `dots`, tmux, and nested-SSH reference.

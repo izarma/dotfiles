@@ -1,0 +1,65 @@
+# Setup
+
+Bring these dotfiles onto a fresh workstation or server.
+
+Configs are managed with [GNU stow](https://www.gnu.org/software/stow/) and
+driven by the `dots` helper in the repo root. The procedure is the same for both roles; only the package set differs.
+
+> Requirements: tmux ≥ 3.2.
+
+---
+
+## 1. Clone the repo
+
+```sh
+cd ~
+git clone https://github.com/izarma/dotfiles.git ~/dotfiles
+```
+
+The repo must be at `~/dotfiles` (the scripts and stow targets assume this).
+Set `DOTFILES` or `TARGET` to use another location.
+
+---
+
+## 2. Install dependencies
+
+Install with your package manager:
+
+- workstation: `git stow tmux kakoune alacritty niri noctalia fastfetch eza fzf wl-clipboard`
+- server: `git stow tmux kakoune` (add `fzf` for the interactive sessionizer)
+
+Notes:
+
+- `ble.sh` (prompt/completion enhancements) is optional; it is loaded only if
+  `/usr/share/blesh/ble.sh` exists.
+- `notify-send` (libnotify) and a notification daemon are needed for long-command
+  notifications.
+
+---
+
+## 3. Stow the configs
+
+```sh
+cd ~/dotfiles
+./dots sync
+```
+
+`sync` restows every package into place:
+
+| Package      | Lands at                          |
+| ------------ | --------------------------------- |
+| `bash`       | `~/.bashrc`, `~/.bash_profile`, `~/.bash_logout` |
+| `bin`        | `~/.local/bin/`                   |
+| `tmux`       | `~/.config/tmux/tmux.conf`        |
+| `kak`        | `~/.config/kak/kakrc`             |
+| `alacritty`  | `~/.config/alacritty/`            |
+| `fastfetch`  | `~/.config/fastfetch/`            |
+| `niri`       | `~/.config/niri/`                 |
+| `noctalia`   | `~/.config/noctalia/`             |
+
+`dots` invokes `stow` and treats existing conflicts as errors. If it reports a
+conflict, back up or merge the file, then rerun:
+
+```sh
+./dots sync <package>
+```

@@ -19,7 +19,6 @@ starting with _ are ignored.
   dots drop <name>...   unstow packages (repo copies stay untouched)
   dots sync [name...]   restow all (or named) packages, pruning obsolete links
   dots list             show packages, layout kind and stow status
-  dots save [message]   commit changes and push if a remote is configured
 USAGE
 }
 
@@ -243,26 +242,6 @@ cmd_list() {
   done < <(all_pkgs)
 }
 
-cmd_save() {
-  local top
-  top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-  [ "$top" = "$DOTFILES" ] || { err "save: $DOTFILES is not a git repository"; exit 1; }
-  local msg="${*:-dots sync $(date '+%Y-%m-%d %H:%M')}"
-  git add -A
-  if git diff --cached --quiet; then
-    info "nothing to commit"
-  else
-    git commit -m "$msg"
-  fi
-  if [ -z "$(git remote)" ]; then
-    info "no git remote configured yet, skipping push"
-  elif git rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
-    git push
-  else
-    git push -u "$(git remote | head -1)" HEAD
-  fi
-}
-
 cmd="${1:-}"
 [ $# -eq 0 ] || shift
 case "$cmd" in
@@ -270,7 +249,6 @@ case "$cmd" in
   drop)  cmd_drop "$@" ;;
   sync)  cmd_sync "$@" ;;
   list)  cmd_list ;;
-  save)  cmd_save "$@" ;;
   -h|--help|'') usage ;;
   *) err "unknown command: $cmd"; usage; exit 1 ;;
 esac
