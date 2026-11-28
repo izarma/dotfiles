@@ -22,3 +22,7 @@ Main
 - Workstation: `Mod+Return` opens alacritty attached to tmux session `main`
   (created on first use). `Mod+Alt+Return` opens a bare alacritty.
 - Servers: ssh login auto-attaches to tmux session `main`.
+
+### Dependencies by role
+- servers: `tmux kakoune git stow` (bash is the login shell)
+- workstation: the above + `alacritty niri noctalia ble.sh eza wl-clipboard`

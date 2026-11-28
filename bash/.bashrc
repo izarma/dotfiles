@@ -206,7 +206,7 @@ else
   }
 fi
 
-# 6. Prompt: cwd, git branch, duration, user@host over SSH, ❯
+# 6. Prompt: cwd, git branch, duration, user@host over SSH, >>
 #
 # Secure git prompt. Single quotes prevent double-evaluation of malicious branch names.
 __git_segment=''
@@ -238,7 +238,7 @@ __bash_prompt() {
 
   PS1="\[\e[34m\]\w\[\e[0m\]$__git_segment$dur"
   [[ $SSH_CONNECTION ]] && PS1+=' \[\e[90m\]\u@\h\[\e[0m\]'
-  PS1+="\n\[\e[${color}m\]❯\[\e[0m\] "
+  PS1+="\n\[\e[${color}m\]>>\[\e[0m\] "
 
   return "$status"
 }
