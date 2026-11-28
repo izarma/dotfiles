@@ -247,5 +247,12 @@ __bash_prompt() {
 [[ ${PROMPT_COMMAND[*]} == *__bash_prompt* ]] ||
   PROMPT_COMMAND="__bash_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 
-# 7. Final Attach
+# 7. Greeting & Final Attach
+if [[ -z $SSH_CONNECTION ]] && command -v fastfetch >/dev/null; then
+  __fastfetch_stamp=${XDG_RUNTIME_DIR:-/tmp}/fastfetch-${UID}-${XDG_SESSION_ID:-session}
+  if (set -o noclobber; > "$__fastfetch_stamp") 2>/dev/null; then
+    fastfetch
+  fi
+  unset __fastfetch_stamp
+fi
 [[ ${BLE_VERSION-} ]] && ble-attach
