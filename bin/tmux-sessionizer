@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# TMUX_SESSIONIZER_DEPTH sets how deep the interactive picker looks (default: 2).
 
 set -euo pipefail
 
@@ -14,7 +15,11 @@ else
     printf 'tmux-sessionizer: fzf is required for interactive selection\n' >&2
     exit 1
   fi
-  selected=$(find "$HOME" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -print | fzf) || exit $?
+  # Process substitution so only fzf's status counts, not find's.
+  selected=$(fzf --reverse --prompt 'project> ' < <(
+    find "$HOME" -mindepth 1 -maxdepth "${TMUX_SESSIONIZER_DEPTH:-2}" \
+      \( -name '.*' -o -name node_modules \) -prune -o -type d -print 2>/dev/null
+  )) || exit 0
 fi
 
 [[ -n $selected ]] || exit 0
@@ -22,18 +27,29 @@ if [[ ! -d $selected ]]; then
   printf 'tmux-sessionizer: not a directory: %s\n' "$selected" >&2
   exit 1
 fi
-
 selected=$(cd -- "$selected" && pwd -P)
-selected_name=${selected##*/}
-selected_name=${selected_name//[^[:alnum:]_-]/_}
-[[ -n $selected_name ]] || selected_name=root
+home=$(cd -- "$HOME" && pwd -P)
 
-if ! tmux has-session -t "=$selected_name" 2>/dev/null; then
-  tmux new-session -d -s "$selected_name" -c "$selected"
+case $selected in
+  "$home")   name='~' ;;
+  "$home"/*) name=${selected#"$home"/} ;;
+  *)         name=$selected ;;
+esac
+# keep ~/main and ~/main-2 apart from the tmux-main sessions
+[[ $name =~ ^main(-[0-9]+)?$ ]] && name="~/$name"
+# tmux forbids "." and ":" in session names. Percent-encode those (plus "%",
+# the escape char) so distinct paths never map to the same name.
+name=${name//%/%25}
+name=${name//./%2E}
+name=${name//:/%3A}
+
+if ! tmux has-session -t "=$name" 2>/dev/null; then
+  # -c is a tmux format string, so "#" must be doubled
+  tmux new-session -d -s "$name" -c "${selected//\#/##}"
 fi
 
 if [[ -n ${TMUX-} ]]; then
-  exec tmux switch-client -t "=$selected_name"
+  exec tmux switch-client -t "=$name"
 else
-  exec tmux attach-session -t "=$selected_name"
+  exec tmux attach-session -t "=$name"
 fi

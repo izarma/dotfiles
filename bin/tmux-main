@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if [[ -n ${TMUX-} ]]; then
+  tmux has-session -t '=main' 2>/dev/null || tmux new-session -d -s main -c "$HOME"
+  exec tmux switch-client -t '=main'
+fi
+
+name=main
+for (( n = 2; n <= 50; n++ )); do
+  if tmux new-session -d -s "$name" -c "$HOME" 2>/dev/null; then
+    exec tmux attach-session -t "=$name"
+  fi
+  # ":" cannot appear in a session name, so it is a safe field separator
+  if tmux list-sessions -F '#{session_name}:#{session_attached}' | grep -qxF "$name:0"; then
+    exec tmux attach-session -t "=$name"
+  fi
+  name=main-$n
+done
+
+printf 'tmux-main: could not open a session\n' >&2
+exit 1
