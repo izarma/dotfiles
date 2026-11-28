@@ -11,8 +11,9 @@ usage() {
   cat <<'USAGE'
 dots: dotfiles helper (GNU stow)
 
-Packages hold ~/.config/<name> contents; those with top-level dot-entries
-mirror $HOME instead. Top-level dirs starting with _ are ignored.
+Packages hold ~/.config/<name> contents; bin holds ~/.local/bin contents.
+Packages with top-level dot-entries mirror $HOME instead. Top-level dirs
+starting with _ are ignored.
 
   dots add <name>...    move ~/.config/<name> into the repo and stow it
   dots drop <name>...   unstow packages (repo copies stay untouched)
@@ -70,6 +71,8 @@ flat_layout() {
 pkg_target() {
   if [ "$(pkg_kind "$1")" = mirror ]; then
     printf '%s' "$TARGET"
+  elif [ "$1" = bin ]; then
+    printf '%s/.local/bin' "$TARGET"
   elif [ "$(flat_layout "$1")" = file ]; then
     printf '%s/.config' "$TARGET"
   else
@@ -190,7 +193,7 @@ cmd_drop() {
       continue
     fi
     if stow_pkg "$name" -D; then
-      if [ "$(pkg_kind "$name")" = flat ] && [ -d "$TARGET/.config/$name" ]; then
+      if [ "$name" != bin ] && [ "$(pkg_kind "$name")" = flat ] && [ -d "$TARGET/.config/$name" ]; then
         rmdir "$TARGET/.config/$name" 2>/dev/null || \
           info "$name: kept '$TARGET/.config/$name' (contains files not managed by dots)"
       fi

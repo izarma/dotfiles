@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if (( $# > 1 )); then
+  printf 'Usage: tmux-sessionizer [directory]\n' >&2
+  exit 2
+fi
+
+if (( $# == 1 )); then
+  selected=$1
+else
+  if ! command -v fzf >/dev/null 2>&1; then
+    printf 'tmux-sessionizer: fzf is required for interactive selection\n' >&2
+    exit 1
+  fi
+  selected=$(find "$HOME" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -print | fzf) || exit $?
+fi
+
+[[ -n $selected ]] || exit 0
+if [[ ! -d $selected ]]; then
+  printf 'tmux-sessionizer: not a directory: %s\n' "$selected" >&2
+  exit 1
+fi
+
+selected=$(cd -- "$selected" && pwd -P)
+selected_name=${selected##*/}
+selected_name=${selected_name//[^[:alnum:]_-]/_}
+[[ -n $selected_name ]] || selected_name=root
+
+if ! tmux has-session -t "=$selected_name" 2>/dev/null; then
+  tmux new-session -d -s "$selected_name" -c "$selected"
+fi
+
+if [[ -n ${TMUX-} ]]; then
+  exec tmux switch-client -t "=$selected_name"
+else
+  exec tmux attach-session -t "=$selected_name"
+fi
