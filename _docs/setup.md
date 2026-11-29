@@ -25,7 +25,7 @@ Set `DOTFILES` or `TARGET` to use another location.
 
 Install with your package manager:
 
-- workstation: `git stow tmux kakoune alacritty niri noctalia fastfetch eza fzf wl-clipboard`
+- workstation: `git stow tmux kakoune alacritty niri noctalia fastfetch eza fzf wl-clipboard keyd`
 - server: `git stow tmux kakoune` (add `fzf` for the interactive sessionizer)
 
 Notes:
@@ -68,6 +68,22 @@ ln -sfn ~/dotfiles/_noctalia-state/settings.toml ~/.local/state/noctalia/setting
 ```
 
 GUI edits write through the symlink into the tracked file.
+
+`keyd` (keyboard remapping) also lives outside `~/.config`, in the root-owned
+`/etc/keyd/`, so `dots` doesn't stow it. It's tracked in the repo at
+`_keyd/default.conf` and linked by hand:
+
+```sh
+sudo mkdir -p /etc/keyd
+sudo ln -sfn ~/dotfiles/_keyd/default.conf /etc/keyd/default.conf
+sudo systemctl enable --now keyd
+sudo keyd reload
+```
+
+`~` expands before `sudo`, so the link points at the user's `~/dotfiles`. keyd
+resolves symlinked configs, so edits to the repo file take effect after
+`sudo keyd reload`. If a bad config ever locks the keyboard, the panic sequence
+`backspace+escape+enter` kills keyd.
 
 `dots` invokes `stow` and treats existing conflicts as errors. If it reports a
 conflict, back up or merge the file, then rerun:

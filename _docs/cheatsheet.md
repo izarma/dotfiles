@@ -58,3 +58,18 @@ session and can switch back to `main` with `prefix f`. Logging in from a local t
 - To paste the *local* clipboard into a remote pane, use alacritty's paste
   keybind (`Ctrl+Shift+V`); copy goes the other way over OSC 52.
 - For a plain shell without tmux: `ssh -t host bash --norc`.
+
+---
+
+## keyd
+
+Keyboard remapping daemon. Config: `_keyd/default.conf` → `/etc/keyd/default.conf`
+(linked by hand; see `_docs/setup.md`).
+
+| Key        | Action                                    |
+| ---------- | ----------------------------------------- |
+| `capslock` | `control` when held, `escape` when tapped |
+| `esc`      | `capslock`                                |
+
+Validate: `keyd check ~/dotfiles/_keyd/default.conf`. Reload after edits:
+`sudo keyd reload`.

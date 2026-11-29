@@ -18,6 +18,7 @@ One editor, one multiplexer, one palette, one clipboard, across workstations & s
 | Editor      | kakoune         | both        |
 | Terminal    | alacritty       | workstation |
 | Compositor  | niri + noctalia | workstation |
+| Input       | keyd            | workstation |
 
 ## Ergonomics design
 
