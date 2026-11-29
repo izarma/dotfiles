@@ -23,9 +23,11 @@ Prefix is the default `C-b` (kept explicit for the nested-SSH workflow).
 | Key        | Action                                                       |
 | ---------- | ------------------------------------------------------------ |
 | `prefix r` | reload `~/.config/tmux/tmux.conf`                            |
-| `prefix f` | project picker via `fzf` (`tmux-sessionizer`), else session tree |
+| `prefix f` | live session or project picker (`fzf`), else session tree  |
 | `prefix s` | list sessions (default)                                      |
 | `prefix L` | switch to last session (default)                             |
+| `prefix (` / `)` | previous / next session (default)                      |
+| `prefix d` | detach (over SSH this also logs out)                         |
 | `C-b C-b`  | send prefix to the inner (server) tmux                       |
 | `F12`      | toggle passthrough to the inner tmux (nested over SSH)       |
 
@@ -33,7 +35,7 @@ Prefix is the default `C-b` (kept explicit for the nested-SSH workflow).
 
 | Command                 | Action                                              |
 | ----------------------- | --------------------------------------------------- |
-| `tmux-sessionizer`      | pick a project dir with `fzf` (depth 2 by default)  |
+| `tmux-sessionizer`      | pick a live session or project dir (depth 2)        |
 | `tmux-sessionizer <d>`  | create/switch to a session for `<d>`                |
 | `TMUX_SESSIONIZER_DEPTH`| control picker search depth                         |
 
@@ -42,11 +44,11 @@ Session names follow paths: `~/api` → `api`, `~/work/api` → `work/api`, `~` 
 
 ### Nested over SSH
 
-Interactive SSH logins auto-attach to the server's first `main` session. Since
-SSH does not forward `$TMUX`, the server cannot detect that your client is
-already in tmux, so each login creates a nested session.
+Interactive SSH logins run `tmux-main`, which reuses a detached `main*` session
+or creates one. If another client still holds `main`, you start in your own
+session and can switch back to `main` with `prefix f`. Logging in from a local tmux creates a nested session.
 
-- A tmux started over SSH shows a red `SSH` status bar and a red active-pane
-  border.
-- `C-b C-b` sends the prefix inward; `F12` toggles passthrough.
+- A client attached over SSH shows a red `SSH` label and active-pane border.
+- `C-b C-b` sends the prefix inward; `F12` toggles passthrough (`OFF` shows
+  while on).
 - For a plain shell without tmux: `ssh -t host bash --norc`.

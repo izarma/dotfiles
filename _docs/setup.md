@@ -41,10 +41,11 @@ Notes:
 
 ```sh
 cd ~/dotfiles
-./dots sync
+./dots sync                      # workstation: every package
+./dots sync bash tmux kak bin    # server
 ```
 
-`sync` restows every package into place:
+`sync` restows all (or the named) packages into place:
 
 | Package      | Lands at                          |
 | ------------ | --------------------------------- |

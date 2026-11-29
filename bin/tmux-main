@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Reuse a detached main* session (main, main-02, main-03, ...), else create one.
+# A live second login keeps "main" held, so it stays in its own session.
 
 set -euo pipefail
 
@@ -7,17 +9,21 @@ if [[ -n ${TMUX-} ]]; then
   exec tmux switch-client -t '=main'
 fi
 
-name=main
-for (( n = 2; n <= 50; n++ )); do
-  if tmux new-session -d -s "$name" -c "$HOME" 2>/dev/null; then
-    exec tmux attach-session -t "=$name"
-  fi
-  # ":" cannot appear in a session name, so it is a safe field separator
-  if tmux list-sessions -F '#{session_name}:#{session_attached}' | grep -qxF "$name:0"; then
-    exec tmux attach-session -t "=$name"
-  fi
-  name=main-$n
-done
+target=$(tmux list-sessions -F '#{session_attached} #{session_name}' 2>/dev/null |
+  awk '$1 == 0 && $2 ~ /^main(-[0-9][0-9])?$/ && !found { print $2; found = 1 }') || target=''
 
-printf 'tmux-main: could not open a session\n' >&2
-exit 1
+if [[ -z $target ]]; then
+  for name in main main-{02..99}; do
+    if tmux new-session -d -s "$name" -c "$HOME" 2>/dev/null; then
+      target=$name
+      break
+    fi
+  done
+fi
+
+if [[ -z $target ]]; then
+  printf 'tmux-main: could not open a session\n' >&2
+  exit 1
+fi
+
+exec tmux attach-session -t "=$target"

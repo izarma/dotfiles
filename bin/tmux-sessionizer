@@ -16,13 +16,24 @@ else
     exit 1
   fi
   # Process substitution so only fzf's status counts, not find's.
-  selected=$(fzf --reverse --prompt 'project> ' < <(
+  # Live sessions come first as "session: name<TAB>id"; only the name is shown.
+  selected=$(fzf --reverse --prompt 'jump> ' --delimiter=$'\t' --with-nth=1 < <(
+    tmux list-sessions -F $'session: #{session_name}\t#{session_id}' 2>/dev/null || true
     find "$HOME" -mindepth 1 -maxdepth "${TMUX_SESSIONIZER_DEPTH:-2}" \
       \( -name '.*' -o -name node_modules \) -prune -o -type d -print 2>/dev/null
   )) || exit 0
 fi
 
 [[ -n $selected ]] || exit 0
+# Target a live session by id, which works whatever characters its name has.
+if (( $# == 0 )) && [[ $selected == 'session: '* ]]; then
+  id=${selected##*$'\t'}
+  if [[ -n ${TMUX-} ]]; then
+    exec tmux switch-client -t "$id"
+  else
+    exec tmux attach-session -t "$id"
+  fi
+fi
 if [[ ! -d $selected ]]; then
   printf 'tmux-sessionizer: not a directory: %s\n' "$selected" >&2
   exit 1

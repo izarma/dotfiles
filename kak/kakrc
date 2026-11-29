@@ -5,11 +5,13 @@ set-option global tabstop 4
 set-option global scrolloff 8,3
 set-option global autoreload yes
 
-# Wayland clipboard
+# Clipboard: wl-copy on Wayland, otherwise through tmux (OSC 52)
 hook global RegisterModified '"' %{
     nop %sh{
         if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then
             printf "%s" "$kak_main_reg_dquote" | wl-copy --foreground > /dev/null 2>&1 &
+        elif [ -n "$TMUX" ]; then
+            printf "%s" "$kak_main_reg_dquote" | tmux load-buffer -w - >/dev/null 2>&1
         fi
     }
 }
