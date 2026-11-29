@@ -9,8 +9,8 @@ if [[ -n ${TMUX-} ]]; then
   exec tmux switch-client -t '=main'
 fi
 
-target=$(tmux list-sessions -F '#{session_attached} #{session_name}' 2>/dev/null |
-  awk '$1 == 0 && $2 ~ /^main(-[0-9][0-9])?$/ && !found { print $2; found = 1 }') || target=''
+target=$(tmux list-sessions -F '#{session_attached}:#{session_name}' 2>/dev/null |
+  awk -F: '$1 == 0 && $2 ~ /^main(-[0-9][0-9])?$/ && !found { print $2; found = 1 }') || target=''
 
 if [[ -z $target ]]; then
   for name in main main-{02..99}; do

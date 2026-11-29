@@ -28,6 +28,7 @@ Prefix is the default `C-b` (kept explicit for the nested-SSH workflow).
 | `prefix L` | switch to last session (default)                             |
 | `prefix (` / `)` | previous / next session (default)                      |
 | `prefix d` | detach (over SSH this also logs out)                         |
+| `prefix ]` | paste buffer (current system clipboard, local only)          |
 | `C-b C-b`  | send prefix to the inner (server) tmux                       |
 | `F12`      | toggle passthrough to the inner tmux (nested over SSH)       |
 
@@ -51,4 +52,6 @@ session and can switch back to `main` with `prefix f`. Logging in from a local t
 - A client attached over SSH shows a red `SSH` label and active-pane border.
 - `C-b C-b` sends the prefix inward; `F12` toggles passthrough (`OFF` shows
   while on).
+- To paste the *local* clipboard into a remote pane, use alacritty's paste
+  keybind (`Ctrl+Shift+V`); copy goes the other way over OSC 52.
 - For a plain shell without tmux: `ssh -t host bash --norc`.

@@ -12,6 +12,9 @@ hook global RegisterModified '"' %{
             printf "%s" "$kak_main_reg_dquote" | wl-copy --foreground > /dev/null 2>&1 &
         elif [ -n "$TMUX" ]; then
             printf "%s" "$kak_main_reg_dquote" | tmux load-buffer -w - >/dev/null 2>&1
+        elif [ -t 2 ]; then
+            encoded=$(printf '%s' "$kak_main_reg_dquote" | base64 | tr -d '\n')
+            printf '\e]52;c;%s\e\\' "$encoded" > /dev/tty 2>/dev/null
         fi
     }
 }
