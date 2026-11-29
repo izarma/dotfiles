@@ -18,5 +18,5 @@ One editor, one multiplexer, one palette, one clipboard, across workstations & s
 
 ## Docs
 
-- [`_docs/setup.md`](_docs/setup.md) — install dependencies and stow the configs.
-- [`_docs/cheatsheet.md`](_docs/cheatsheet.md) — `dots`, tmux, and nested-SSH reference.
+- [`_docs/setup.md`](_docs/setup.md)
+- [`_docs/cheatsheet.md`](_docs/cheatsheet.md)

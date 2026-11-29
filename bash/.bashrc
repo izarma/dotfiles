@@ -224,8 +224,17 @@ for __git_prompt in /usr/share/git/completion/git-prompt.sh \
 done
 unset __git_prompt
 
+# Re-enable this tmux's key handling when nested-over-SSH exits (see tmux.conf F12).
+# Runs on every prompt but only acts while the client key-table is left "off".
+__tmux_restore() {
+  [[ $TMUX ]] || return 0
+  [[ $(tmux display-message -p '#{client_key_table}' 2>/dev/null) == off ]] || return 0
+  tmux set -u prefix \; set -u key-table \; set -u status-style \; refresh-client -S
+}
+
 __bash_prompt() {
   local status=$? dur='' color=35
+  __tmux_restore
 
   # Plain Bash only; under ble.sh, POSTEXEC has already done this
   [[ ${BLE_VERSION-} ]] || __done_end "$status"
