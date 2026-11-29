@@ -31,6 +31,9 @@ Prefix is the default `C-b` (kept explicit for the nested-SSH workflow).
 | `prefix ]` | paste buffer (current system clipboard, local only)          |
 | `C-b C-b`  | send prefix to the inner (server) tmux                       |
 | `F12`      | toggle passthrough to the inner tmux (nested over SSH)       |
+| `C-h/j/k/l` | select pane left / down / up / right (no prefix)            |
+| `M-h/j/k/l` | resize pane left / down / up / right (no prefix)            |
+| `prefix S` | toggle input broadcast across panes (synchronize-panes)      |
 
 ### Sessionizer
 

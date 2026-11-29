@@ -17,6 +17,13 @@ if command -v bat >/dev/null && command -v col >/dev/null; then
   export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 else
   unset MANPAGER MANROFFOPT
+  # No bat on servers: color man pages through less terminfo overrides.
+  export LESS_TERMCAP_md=$'\e[1;38;5;74m'  # bold headings
+  export LESS_TERMCAP_us=$'\e[1;32m'       # underlined text (arguments)
+  export LESS_TERMCAP_so=$'\e[01;33m'      # search highlights
+  export LESS_TERMCAP_me=$'\e[0m'
+  export LESS_TERMCAP_ue=$'\e[0m'
+  export LESS_TERMCAP_se=$'\e[0m'
 fi
 
 # If not running interactively, don't do anything
@@ -92,6 +99,26 @@ command -v wget >/dev/null && alias wget='wget -c'
 command -v nc >/dev/null && alias tb='nc termbin.com 9999'
 
 backup() { cp -- "$1" "$1.bak"; }
+
+# pure-bash timers (GNU date)
+stopwatch() {
+  local start
+  start=$(date +%s)
+  while :; do
+    printf '\r%s' "$(date -u -d "@$(( $(date +%s) - start ))" +%H:%M:%S)"
+    sleep 1
+  done
+}
+
+countdown() {
+  local end
+  end=$(( $(date +%s) + $1 ))
+  while (( end >= $(date +%s) )); do
+    printf '\r%s' "$(date -u -d "@$(( end - $(date +%s) ))" +%H:%M:%S)"
+    sleep 1
+  done
+  printf '\nDone!\n'
+}
 
 # 5. Notifications for long commands
 DONE_MIN_SECONDS=10

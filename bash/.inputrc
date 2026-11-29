@@ -1,0 +1,7 @@
+# readline: plain-bash (and other readline) line editing.
+# ble.sh uses its own line editor and ignores this file, so these settings only
+# apply to vanilla-bash server shells and other readline apps.
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+set completion-ignore-case on
+set show-all-if-ambiguous on
