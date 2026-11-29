@@ -11,6 +11,7 @@ export EDITOR=kak VISUAL=kak
 export PAGER=less LESS="-R" LESSHISTFILE=-
 export TERMINAL=alacritty
 export DOTFILES="$HOME/dotfiles"
+export LANG=en_IN.UTF-8
 if command -v bat >/dev/null && command -v col >/dev/null; then
   export MANROFFOPT="-c"
   export MANPAGER="sh -c 'col -bx | bat -l man -p'"
