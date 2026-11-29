@@ -1,6 +1,7 @@
-<a href="https://0rwx.com/"><img src="https://0rwx.com/static/AI-W-dark.svg" alt="0rwx" width="40" height="40" align="right"></a>
-
-# Dotfiles
+<h1>
+  Dotfiles
+  <a href="https://0rwx.com/"><img src="https://0rwx.com/static/AI-W-dark.svg" alt="0rwx" width="40" height="40" align="right"></a>
+</h1>
 
 Purpose is to drive and keep common configs for linux tooling across
 - CachyOS workstation
