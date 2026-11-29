@@ -58,20 +58,23 @@ cd ~/dotfiles
 | `niri`       | `~/.config/niri/`                 |
 | `noctalia`   | `~/.config/noctalia/`             |
 
-Noctalia also stores its GUI-managed settings outside `~/.config`, in `~/.local/state/noctalia/settings.toml`. `dots` doesn't stow that, so
-it's kept in the repo at `_noctalia-state/settings.toml` and linked by hand. 
-> This file is specific to MY machine (wallpaper path, display, font, location).
+Noctalia also stores its GUI-managed settings outside `~/.config`, in
+`~/.local/state/noctalia/settings.toml`. `dots` doesn't stow that, so it's
+tracked at `_noctalia-state/settings.toml` and linked by hand:
 
 ```sh
 mkdir -p ~/.local/state/noctalia
 ln -sfn ~/dotfiles/_noctalia-state/settings.toml ~/.local/state/noctalia/settings.toml
 ```
 
-GUI edits write through the symlink into the tracked file.
+Notes:
+
+- This file is specific to MY machine (wallpaper path, display, font, location).
+- GUI edits write through the symlink into the tracked file.
 
 `keyd` (keyboard remapping) also lives outside `~/.config`, in the root-owned
-`/etc/keyd/`, so `dots` doesn't stow it. It's tracked in the repo at
-`_keyd/default.conf` and linked by hand:
+`/etc/keyd/`, so `dots` doesn't stow it. It's tracked at `_keyd/default.conf`
+and linked by hand:
 
 ```sh
 sudo mkdir -p /etc/keyd
@@ -80,10 +83,13 @@ sudo systemctl enable --now keyd
 sudo keyd reload
 ```
 
-`~` expands before `sudo`, so the link points at the user's `~/dotfiles`. keyd
-resolves symlinked configs, so edits to the repo file take effect after
-`sudo keyd reload`. If a bad config ever locks the keyboard, the panic sequence
-`backspace+escape+enter` kills keyd.
+Notes:
+
+- `~` expands before `sudo`, so the link points at the user's `~/dotfiles`.
+- keyd resolves symlinked configs, so edits to the repo file take effect after
+  `sudo keyd reload`.
+- If a bad config ever locks the keyboard, the panic sequence
+  `backspace+escape+enter` kills keyd.
 
 `dots` invokes `stow` and treats existing conflicts as errors. If it reports a
 conflict, back up or merge the file, then rerun:
