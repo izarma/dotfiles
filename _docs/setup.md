@@ -58,6 +58,17 @@ cd ~/dotfiles
 | `niri`       | `~/.config/niri/`                 |
 | `noctalia`   | `~/.config/noctalia/`             |
 
+Noctalia also stores its GUI-managed settings outside `~/.config`, in `~/.local/state/noctalia/settings.toml`. `dots` doesn't stow that, so
+it's kept in the repo at `_noctalia-state/settings.toml` and linked by hand. 
+> This file is specific to MY machine (wallpaper path, display, font, location).
+
+```sh
+mkdir -p ~/.local/state/noctalia
+ln -sfn ~/dotfiles/_noctalia-state/settings.toml ~/.local/state/noctalia/settings.toml
+```
+
+GUI edits write through the symlink into the tracked file.
+
 `dots` invokes `stow` and treats existing conflicts as errors. If it reports a
 conflict, back up or merge the file, then rerun:
 

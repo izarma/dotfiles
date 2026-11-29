@@ -1,7 +1,11 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
   "logo": {
-    "type": "small"
+    "type": "small",
+    "color": {
+      "1": "#52e8c3",
+      "2": "#63d1c0"
+    }
   },
   "modules": [
     "title",
@@ -25,5 +29,18 @@
     "uptime",
     "break",
     "colors"
-  ]
+  ],
+  "display": {
+    "color": {
+      "keys": "#52e8c3",
+      "title": "#9dd1c0"
+    },
+    "percent": {
+      "color": {
+        "green": "#cecbff",
+        "yellow": "#44ddb9",
+        "red": "#ffb4ab"
+      }
+    }
+  }
 }

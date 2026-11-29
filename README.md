@@ -16,6 +16,12 @@ One editor, one multiplexer, one palette, one clipboard, across workstations & s
 | Terminal    | alacritty       | workstation |
 | Compositor  | niri + noctalia | workstation |
 
+## Ergonomics design
+
+"Gamer" like mouse + keyboard setup with minimal hand travel between devices.
+- Typing: both hands on the keyboard
+- Navigation: left hand on the keyboard (modifiers/motions), right hand on the mouse
+
 ## Docs
 
 - [`_docs/setup.md`](_docs/setup.md)
