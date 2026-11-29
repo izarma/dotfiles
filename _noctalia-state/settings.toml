@@ -32,7 +32,7 @@ widget_spacing = 5
     enabled = true
     fill = "on_tertiary_container"
     id = "g1"
-    members = [ "wallhaven", "bar" ]
+    members = [ "wallhaven", "bar", "screenshot" ]
     opacity = 0.2199999988079071
     padding = 11.0
 
