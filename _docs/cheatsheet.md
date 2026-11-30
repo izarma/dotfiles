@@ -1,39 +1,82 @@
 # Cheatsheet
 
-## `dots` helper
+## Window and pane keys
 
-Manage stow packages from `~/dotfiles`. Run `~/dotfiles/dots` or symlink it into
-`~/.local/bin`.
+Left hand only: hold `Super` for niri, tap `Caps Lock` for the tmux prefix,
+hold `Caps Lock` (~300 ms) to toggle caps lock. `C-b` also works unchanged
+everywhere, including servers with no keyd.
 
-| Command             | What it does                                              |
-| ------------------- | --------------------------------------------------------- |
-| `dots add <name>`   | Move `~/.config/<name>` into the repo and stow it         |
-| `dots drop <name>`  | Unstow packages (repo copies stay untouched)              |
-| `dots sync [name]`  | Restow all (or named) packages, pruning obsolete links    |
-| `dots list`         | Show packages, layout kind and stow status                |
+| Key           | tmux                           | niri                            |
+| ------------- | ------------------------------ | ------------------------------- |
+| `W A S D`     | focus pane                     | focus window / column           |
+| `Alt+WASD`    | move pane                      | move window / column            |
+| `Q` / `E`     | previous / next window         | workspace up / down             |
+| `Shift+Q/E`   | pane to previous / next window | column to workspace up / down   |
+| `Tab`         | last window                    | previous workspace              |
+| `F`           | zoom pane                      | maximize column                 |
+| `Shift+F`     | toggle status bar              | fullscreen                      |
+| `R`           | reload config                  | next preset width               |
+| `Shift+R`     | spread panes evenly            | next preset height              |
+| `Shift+WASD`  | resize pane                    | resize window / column          |
+| `X`           | close pane (press twice)       | close window (once)             |
+| `T`           | split to the right             | terminal (tmux main)            |
+| `Shift+T`     | split below                    | plain Alacritty                 |
+| `V`           | window / pane tree             | overview                        |
+| `Shift+V`     | popup shell (`exit` closes it) | toggle floating                 |
+| `G`           | sessionizer                    | app launcher                    |
+| `Shift+G`     | new window                     | empty workspace                 |
+| `B`           | copy mode                      | screenshot region               |
+| `Shift+B`     | paste buffer                   | screenshot window               |
+| `Z`           | detach (logs out over SSH)     | maximize window to edges        |
+| `C`           | synchronize panes (broadcast)  | center visible columns          |
+| `` ` ``       | —                              | shortcut inhibitor toggle       |
+
+- `WASD` and arrows both fall through at the edges: left/right to the next
+  monitor, up/down to the next workspace.
+- Resize: tap `Caps Lock` then `Shift+WASD` in tmux, `Super+Shift+WASD` in niri.
+  `A` / `W` shrink, `D` / `S` grow. Resize and pane focus stop at edges or
+  minimum sizes.
+
+### niri only: `Super+Ctrl`
+
+| Key       | Action                        | Key       | Action             |
+| --------- | ----------------------------- | --------- | ------------------ |
+| `A` / `D` | consume-or-expel left / right | `S`       | settings           |
+| `F`       | expand column to free width   | `Z`       | control center     |
+| `C`       | center column                 | `R`       | wallpaper selector |
+| `G`       | tabbed column                 | `X`       | lock screen        |
+| `V`       | focus floating / tiling       | `Q`       | session menu       |
+| `B`       | screenshot screen             |           |                    |
+
+Arrows (`Super+arrows` = focus, `Super+Shift+arrows` = move; at the edge they fall
+through to the next monitor/workspace), `Home/End`, `Super+Slash` (hotkey list)
+and `Super+Escape` still work.
 
 ---
 
 ## tmux
 
-Prefix is the default `C-b` (kept explicit for the nested-SSH workflow).
+The WASD table above is the prefix grammar — tap `Caps Lock` or press `C-b`,
+then the key. Reload the config with `prefix r`.
 
-### Bindings
+### Other prefix chords
 
-| Key        | Action                                                       |
-| ---------- | ------------------------------------------------------------ |
-| `prefix r` | reload `~/.config/tmux/tmux.conf`                            |
-| `prefix f` | live session or project picker (`fzf`), else session tree  |
-| `prefix s` | list sessions (default)                                      |
-| `prefix L` | switch to last session (default)                             |
-| `prefix (` / `)` | previous / next session (default)                      |
-| `prefix d` | detach (over SSH this also logs out)                         |
-| `prefix ]` | paste buffer (current system clipboard, local only)          |
-| `C-b C-b`  | send prefix to the inner (server) tmux                       |
-| `F12`      | toggle passthrough to the inner tmux (nested over SSH)       |
-| `C-h/j/k/l` | select pane left / down / up / right (no prefix)            |
-| `M-h/j/k/l` | resize pane left / down / up / right (no prefix)            |
-| `prefix S` | toggle input broadcast across panes (synchronize-panes)      |
+| Key        | Action      |
+| ---------- | ----------- |
+| `prefix "` | split below |
+
+### Copy mode (`Caps Lock` then `B`)
+
+| Key          | Action                                   |
+| ------------ | ---------------------------------------- |
+| `WASD`       | move                                     |
+| `Shift+WASD` | select                                   |
+| `q` / `e`    | half page up / down                      |
+| `z`          | previous word                            |
+| `x`          | select line                              |
+| `v`          | start selection                          |
+| `c` / `y`    | copy and exit                            |
+| `f`          | exit                                     |
 
 ### Sessionizer
 
@@ -50,26 +93,52 @@ Session names follow paths: `~/api` → `api`, `~/work/api` → `work/api`, `~` 
 
 Interactive SSH logins run `tmux-main`, which reuses a detached `main*` session
 or creates one. If another client still holds `main`, you start in your own
-session and can switch back to `main` with `prefix f`. Logging in from a local tmux creates a nested session.
+session and switch back to `main` with `prefix g`. Logging in from a local tmux
+creates a nested session.
 
 - A client attached over SSH shows a red `SSH` label and active-pane border.
-- `C-b C-b` sends the prefix inward; `F12` toggles passthrough (`OFF` shows
-  while on).
+- `F12` toggles passthrough to the inner tmux; `OFF` shows in the status line
+  while it's on. Tap-`Caps` (or `C-b`) then drives the inner tmux, which needs
+  this same `tmux.conf`.
+- `C-b C-b` sends the prefix inward.
 - To paste the *local* clipboard into a remote pane, use alacritty's paste
   keybind (`Ctrl+Shift+V`); copy goes the other way over OSC 52.
 - For a plain shell without tmux: `ssh -t host bash --norc`.
 
 ---
 
+## kakoune
+
+In normal mode `WASD` replaces `HJKL`. It is a straight swap, so whatever was on
+`w/a/s/d` is now on the matching vim key. `Shift`, `Alt` and `Alt+Shift` follow
+the same rule. Arrows still work.
+
+Selection model: moving the cursor always extends the selection; `Space`
+collapses it back to a single character at the cursor.
+
+| Move | Extend    | Displaced command now on | Does                 |
+| ---- | --------- | ------------------------ | -------------------- |
+| `w`  | `W`       | `k`                      | next word            |
+| `a`  | `A`       | `h`                      | append               |
+| `s`  | `S`       | `j`                      | select regex matches |
+| `d`  | `D`       | `l`                      | delete               |
+
+- Examples: `Alt+l` deletes without yanking; `Alt+h` selects the whole object.
+- Goto (`g`) and view (`v`) menus also use `WASD`. Last buffer is `g h`; down a
+  display line is `g l`. The on-screen menu still lists the stock letters.
+- Object keys are unchanged (`Alt+i` then `w` is still "word").
+- `Caps Lock` is consumed by keyd (tap = tmux prefix, hold = caps lock), so
+  `w/a/s/d` always mean the swapped keys in kakoune.
+
+---
+
 ## keyd
 
-Keyboard remapping daemon. Config: `_keyd/default.conf` → `/etc/keyd/default.conf`
-(linked by hand; see `_docs/setup.md`).
+Tapping `Caps Lock` injects `C-b`, so it only means the tmux prefix inside tmux.
+Outside tmux the injected `C-b` does whatever `C-b` does in the focused app (in
+a bare shell it is `backward-char`; in tmux copy mode it is page-up). Holding
+`Caps Lock` for ~300 ms toggles caps lock. Use plain `Alt` for app shortcuts.
 
-| Key        | Action                                    |
-| ---------- | ----------------------------------------- |
-| `capslock` | `control` when held, `escape` when tapped |
-| `esc`      | `capslock`                                |
-
-Validate: `keyd check ~/dotfiles/_keyd/default.conf`. Reload after edits:
-`sudo keyd reload`.
+keyd follows the symlink, so edits to `_keyd/default.conf` are picked up after
+`sudo keyd reload`. Validate with `keyd check ~/dotfiles/_keyd/default.conf`.
+If a bad config locks the keyboard, `backspace+escape+enter` kills keyd.

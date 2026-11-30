@@ -2,5 +2,5 @@
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Miscellaneous#spawn-sh-at-startup
 
     spawn-at-startup "noctalia"
-    // keep tmux's paste buffer in sync with the system clipboard (prefix ])
+    // keep tmux's paste buffer in sync with the system clipboard
     spawn-at-startup "wl-paste --watch tmux load-buffer -"
