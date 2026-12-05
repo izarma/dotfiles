@@ -31,7 +31,9 @@ One editor, one multiplexer, one palette, one clipboard, across desktops & serve
 One set of keys drives every layer. The left hand picks the scope — hold `Super`
 for niri, tap `Caps Lock` for tmux — and the other fingers then do the same
 thing, with `Shift` resizing and `Alt` moving. `WASD` is direction
-everywhere — tmux, niri and kakoune normal mode.
+everywhere — tmux, niri and kakoune normal mode. Burst adjustments go modal
+instead of chording: tmux `prefix z` / `prefix c` open sticky resize /
+rearrange modes.
 
 ### Design basis
 

@@ -15,10 +15,11 @@ everywhere, including servers with no keyd.
 | `Tab`         | last window                    | previous workspace              |
 | `F`           | zoom pane                      | maximize column                 |
 | `Shift+F`     | toggle status bar              | fullscreen                      |
-| `R`           | reload config                  | next preset width               |
-| `Shift+R`     | spread panes evenly            | next preset height              |
+| `R`           | synchronize panes (broadcast)  | next preset width               |
+| `Shift+R`     | reload config                  | next preset height              |
 | `Shift+WASD`  | resize pane                    | resize window / column          |
 | `X`           | close pane (press twice)       | close window (once)             |
+| `Shift+X`     | detach (logs out over SSH)     | —                               |
 | `T`           | split to the right             | terminal (tmux main)            |
 | `Shift+T`     | split below                    | plain Alacritty                 |
 | `V`           | window / pane tree             | overview                        |
@@ -27,15 +28,15 @@ everywhere, including servers with no keyd.
 | `Shift+G`     | new window                     | empty workspace                 |
 | `B`           | copy mode                      | screenshot region               |
 | `Shift+B`     | paste buffer                   | screenshot window               |
-| `Z`           | detach (logs out over SSH)     | maximize window to edges        |
-| `C`           | synchronize panes (broadcast)  | center visible columns          |
+| `Z`           | resize mode                    | maximize window to edges        |
+| `C`           | rearrange mode                 | center visible columns          |
 | `` ` ``       | —                              | shortcut inhibitor toggle       |
 
 - `WASD` and arrows both fall through at the edges: left/right to the next
   monitor, up/down to the next workspace.
 - Resize: tap `Caps Lock` then `Shift+WASD` in tmux, `Super+Shift+WASD` in niri.
   `A` / `W` shrink, `D` / `S` grow. Resize and pane focus stop at edges or
-  minimum sizes.
+  minimum sizes. For bursts, `Caps Lock` `Z` opens resize mode.
 
 ### niri only: `Super+Ctrl`
 
@@ -54,10 +55,10 @@ and `Super+Escape` still work.
 
 ---
 
-## tmux
+## tmux only
 
 The WASD table above is the prefix grammar — tap `Caps Lock` or press `C-b`,
-then the key. Reload the config with `prefix r`.
+then the key. Reload the config with `prefix Shift+R`.
 
 ### Other prefix chords
 
@@ -77,6 +78,28 @@ then the key. Reload the config with `prefix r`.
 | `v`          | start selection                          |
 | `c` / `y`    | copy and exit                            |
 | `f`          | exit                                     |
+
+### Resize mode (`Caps Lock` then `Z`)
+
+| Key          | Action                              |
+| ------------ | ----------------------------------- |
+| `WASD`       | resize (5 columns / 3 rows)         |
+| `Shift+WASD` | bigger steps (15 columns / 10 rows) |
+| `E`          | spread panes evenly                 |
+| `Esc` / `F`  | leave                               |
+
+### Rearrange mode (`Caps Lock` then `C`)
+
+| Key          | Action                           |
+| ------------ | -------------------------------- |
+| `WASD`       | swap pane in that direction      |
+| `Q` / `E`    | join into previous / next window |
+| `Esc` / `F`  | leave                            |
+
+Both modes are sticky and client-local; they do not auto-exit. `Esc`, `f`, or
+any unbound key leaves, and an unbound key is swallowed rather than typed into
+the pane. The status line shows `RESIZE` or `REARRANGE`. `F12` still toggles SSH
+passthrough. Leave the mode before using another prefix chord.
 
 ### Sessionizer
 
