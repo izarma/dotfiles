@@ -1,6 +1,6 @@
 # Setup
 
-Bring these dotfiles onto a fresh workstation or server.
+Bring these dotfiles onto a fresh desktop or server.
 
 Configs are managed with [GNU stow](https://www.gnu.org/software/stow/) and
 driven by the `dots` helper in the repo root. The procedure is the same for both roles; only the package set differs.
@@ -25,7 +25,7 @@ Set `DOTFILES` or `TARGET` to use another location.
 
 Install with your package manager:
 
-- workstation: `git stow tmux kakoune alacritty niri noctalia fastfetch eza fzf wl-clipboard keyd`
+- desktop: `git stow tmux kakoune alacritty niri noctalia fastfetch eza fzf wl-clipboard keyd`
 - server: `git stow tmux kakoune` (add `fzf` for the interactive sessionizer)
 
 Notes:
@@ -41,11 +41,9 @@ Notes:
 
 ```sh
 cd ~/dotfiles
-./dots sync                      # workstation: every package
+./dots sync                      # desktop: every package
 ./dots sync bash tmux kak bin    # server
 ```
-
-`sync` restows all (or the named) packages into place:
 
 | Package      | Lands at                          |
 | ------------ | --------------------------------- |
@@ -80,16 +78,11 @@ and linked by hand:
 sudo mkdir -p /etc/keyd
 sudo ln -sfn ~/dotfiles/_keyd/default.conf /etc/keyd/default.conf
 sudo systemctl enable --now keyd
-sudo keyd reload
 ```
 
 Notes:
 
 - `~` expands before `sudo`, so the link points at the user's `~/dotfiles`.
-- keyd resolves symlinked configs, so edits to the repo file take effect after
-  `sudo keyd reload`.
-- If a bad config ever locks the keyboard, the panic sequence
-  `backspace+escape+enter` kills keyd.
 
 `dots` invokes `stow` and treats existing conflicts as errors. If it reports a
 conflict, back up or merge the file, then rerun:
@@ -97,3 +90,15 @@ conflict, back up or merge the file, then rerun:
 ```sh
 ./dots sync <package>
 ```
+
+# `dots` helper
+
+Manage stow packages from `~/dotfiles`. Run `~/dotfiles/dots` or symlink it into
+`~/.local/bin`.
+
+| Command             | What it does                                              |
+| ------------------- | --------------------------------------------------------- |
+| `dots add <name>`   | Move `~/.config/<name>` into the repo and stow it         |
+| `dots drop <name>`  | Unstow packages (repo copies stay untouched)              |
+| `dots sync [name]`  | Restow all (or named) packages, pruning obsolete links    |
+| `dots list`         | Show packages, layout kind and stow status                |
