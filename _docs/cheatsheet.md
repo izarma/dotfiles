@@ -2,63 +2,103 @@
 
 ## Window and pane keys
 
-Left hand only: hold `Super` for niri, tap `Caps Lock` for the tmux prefix,
-hold `Caps Lock` (~300 ms) to toggle caps lock. `C-b` also works unchanged
-everywhere, including servers with no keyd.
+Left hand plus mouse: hold `Super` (thumb) for niri, tap `Caps Lock` for the tmux
+prefix, hold `Caps Lock` (~300 ms) to toggle caps lock. The tmux prefix remains
+`C-b` on systems without keyd.
 
-| Key           | tmux                           | niri                            |
-| ------------- | ------------------------------ | ------------------------------- |
-| `W A S D`     | focus pane                     | focus window / column           |
-| `Alt+WASD`    | —                              | move window / column            |
-| `Q` / `E`     | previous / next window         | workspace up / down             |
-| `Shift+Q/E`   | —                              | column to workspace up / down   |
-| `Tab`         | last window                    | previous workspace              |
-| `F`           | zoom pane                      | maximize column                 |
-| `Shift+F`     | toggle status bar              | fullscreen                      |
-| `R`           | synchronize panes (broadcast)  | next preset width               |
-| `Shift+R`     | reload config                  | next preset height              |
-| `Shift+WASD`  | —                              | resize window / column          |
-| `X`           | close pane (press twice)       | close window (once)             |
-| `Shift+X`     | detach (logs out over SSH)     | —                               |
-| `T`           | split to the right             | terminal (tmux main)            |
-| `Shift+T`     | split below                    | plain Alacritty                 |
-| `V`           | window / pane tree             | overview                        |
-| `Shift+V`     | popup shell (`exit` closes it) | toggle floating                 |
-| `G`           | sessionizer                    | app launcher                    |
-| `Shift+G`     | new window                     | empty workspace                 |
-| `B`           | copy mode                      | screenshot region               |
-| `Shift+B`     | paste buffer                   | screenshot window               |
-| `Z`           | resize mode                    | maximize window to edges        |
-| `C`           | rearrange mode                 | center visible columns          |
-| `` ` ``       | —                              | shortcut inhibitor toggle       |
+Rule for niri: every regular bind is `Super` + one key. Anything that used to
+need `Ctrl`, `Alt` or `Shift` is a mode key or a mouse action.
 
-- `WASD` and arrows both fall through at the edges: left/right to the next
-  monitor, up/down to the next workspace.
-- Resize: `Super+Shift+WASD` in niri; in tmux, resize mode (`Caps Lock` `Z`),
-  where `A` / `W` shrink and `D` / `S` grow. Pane focus stops at edges or
-  minimum sizes.
+| Key       | tmux                           | niri (`Super` + key)            |
+| --------- | ------------------------------ | ------------------------------- |
+| `W A S D` | focus pane                     | focus window / column           |
+| `Q` / `E` | previous / next window         | workspace up / down             |
+| `Tab`     | last window                    | previous workspace              |
+| `F`       | zoom pane                      | maximize column                 |
+| `R`       | synchronize panes (broadcast)  | next preset width               |
+| `X`       | close pane (press twice)       | close window (once)             |
+| `T`       | split to the right             | terminal (tmux main)            |
+| `Return`  | —                              | plain Alacritty                 |
+| `V`       | window / pane tree             | overview                        |
+| `G`       | sessionizer                    | app launcher                    |
+| `Space`   | —                              | empty workspace                 |
+| `B`       | copy mode                      | screenshot region               |
+| `Z`       | resize mode                    | resize mode                     |
+| `C`       | rearrange mode                 | rearrange mode                  |
+| `Grave`   | —                              | system menu                     |
+| `Esc`     | —                              | shortcut inhibitor toggle       |
+| `/`       | —                              | hotkey overlay (lists the modes)|
+| `Home/End`| —                              | focus first / last column       |
 
-### niri only: `Super+Ctrl`
+`WASD` falls through at the edges: left/right to the next monitor, up/down to
+the next workspace. Arrow keys are not bound in niri.
 
-| Key       | Action                        | Key       | Action             |
-| --------- | ----------------------------- | --------- | ------------------ |
-| `A` / `D` | consume-or-expel left / right | `S`       | settings           |
-| `F`       | expand column to free width   | `Z`       | control center     |
-| `C`       | center column                 | `R`       | wallpaper selector |
-| `G`       | tabbed column                 | `X`       | lock screen        |
-| `V`       | focus floating / tiling       | `Q`       | session menu       |
-| `B`       | screenshot screen             |           |                    |
+### niri modes (keyd)
 
-Arrows (`Super+arrows` = focus, `Super+Shift+arrows` = move; at the edge they fall
-through to the next monitor/workspace), `Home/End`, `Super+Slash` (hotkey list)
-and `Super+Escape` still work.
+Tap the entry chord, **release `Super`**, then press the mode keys. Sticky modes
+stay on until `Esc`; any other typing, navigation, function or keypad key leaves
+the mode and is swallowed. Modifiers and `Caps Lock` pass through, so the tmux
+prefix still works inside a mode. Press `Esc`
+before entering another mode or using a plain `Super` chord. The hotkey overlay
+shows the mode chords, while each entry's title carries the real letter.
+
+**Resize** (`Super+Z`; `z` exits)
+
+| Key       | Action                                |
+| --------- | ------------------------------------- |
+| `a` / `d` | column width -10% / +10%              |
+| `w` / `s` | window height -10% / +10%             |
+| `r`       | preset window height                  |
+| `e`       | expand column to free width           |
+| `f`       | fullscreen window                     |
+| `m`       | maximize window to edges              |
+
+Hold a key to repeat. For big changes use `Super` + right-drag.
+
+**Rearrange** (`Super+C`; `c` exits)
+
+| Key       | Action                                       |
+| --------- | -------------------------------------------- |
+| `w a s d` | move window / column (falls through edges)   |
+| `q` / `e` | column to workspace up / down                |
+| `Home/End`| column to first / last                       |
+| `h` / `l` | consume or expel window left / right         |
+| `g`       | tabbed column                                |
+| `v`       | toggle floating                              |
+| `f`       | focus floating / tiling                      |
+| `r`       | center column                                |
+| `t`       | center visible columns                       |
+
+**System** (`Super+Grave`, one-shot: one key, then back; expires after 4 s)
+
+| Key | Action              | Key | Action                |
+| --- | ------------------- | --- | --------------------- |
+| `s` | settings            | `b` | screenshot screen     |
+| `z` | control center      | `w` | screenshot window     |
+| `r` | wallpaper selector  | `p` | monitors off          |
+| `x` | lock screen         | `h` | hotkey overlay        |
+| `q` | session menu        |     |                       |
+
+### Mouse (niri)
+
+| Input                      | Action                                    |
+| -------------------------- | ----------------------------------------- |
+| `Super` + left-drag        | move window (right-click mid-drag floats) |
+| `Super` + right-drag       | resize window                             |
+| double-click left/right edge | column expands to full workspace width    |
+| double-click top/bottom edge | reset window height to automatic          |
+| `Super` + middle-drag      | horiz: scroll view / vert: switch workspace |
+| `Super` + wheel            | workspace up / down                       |
+| Top-left hot corner        | overview                                  |
+| Drag a window in overview  | move it to another workspace              |
+
+Emergency quit: `Ctrl+Alt+Delete`.
 
 ---
 
 ## tmux only
 
-The WASD table above is the prefix grammar — tap `Caps Lock` or press `C-b`,
-then the key. Reload the config with `prefix Shift+R`.
+Reload the config with `prefix Shift+R`.
 
 ### Other prefix chords
 
@@ -81,9 +121,6 @@ then the key. Reload the config with `prefix Shift+R`.
 | `c` / `y`    | copy and exit                            |
 | `f`          | exit                                     |
 
-Next word has no key yet; it will be picked together with kakoune's word
-motions and mirrored here.
-
 ### Resize mode (`Caps Lock` then `Z`)
 
 | Key          | Action                              |
@@ -91,8 +128,6 @@ motions and mirrored here.
 | `WASD`       | resize (5 columns / 3 rows)         |
 | `Shift+WASD` | bigger steps (15 columns / 10 rows) |
 | `E`          | spread panes evenly                 |
-| `Esc` / `F`  | leave                               |
-
 ### Rearrange mode (`Caps Lock` then `C`)
 
 | Key          | Action                                |
@@ -103,7 +138,6 @@ motions and mirrored here.
 | `,` / `.`    | swap window with previous / next      |
 | `r`          | rotate panes                          |
 | `b`          | break pane to its own window          |
-| `Esc` / `F`  | leave                                 |
 
 Lowercase pushes the current pane into a neighbour, uppercase pulls the
 neighbour's pane in. `,` / `.` are the unshifted arrow keys. Stock prefixes
@@ -174,18 +208,16 @@ collapses it back to a single character at the cursor.
 - Goto (`g`) and view (`v`) menus also use `WASD`. Last buffer is `g h`; down a
   display line is `g l`. The on-screen menu still lists the stock letters.
 - Object keys are unchanged (`Alt+i` then `w` is still "word").
-- `Caps Lock` is consumed by keyd (tap = tmux prefix, hold = caps lock), so
-  `w/a/s/d` always mean the swapped keys in kakoune.
+- Since keyd consumes `Caps Lock`, `w/a/s/d` always mean the swapped keys in
+  kakoune.
 
 ---
 
 ## keyd
 
-Tapping `Caps Lock` injects `C-b`, so it only means the tmux prefix inside tmux.
-Outside tmux the injected `C-b` does whatever `C-b` does in the focused app (in
-a bare shell it is `backward-char`; in tmux copy mode it is page-up). Holding
-`Caps Lock` for ~300 ms toggles caps lock. Use plain `Alt` for app shortcuts.
+Outside tmux, the `C-b` injected by tap-`Caps Lock` is sent to the focused app
+(e.g. `backward-char` in a bare shell, page-up in tmux copy mode). Use plain
+`Alt` for app shortcuts.
 
-keyd follows the symlink, so edits to `_keyd/default.conf` are picked up after
-`sudo keyd reload`. Validate with `keyd check ~/dotfiles/_keyd/default.conf`.
-If a bad config locks the keyboard, `backspace+escape+enter` kills keyd.
+keyd also handles the three niri mode entries. If it is unavailable, those
+chords trigger a warning; other `Super` bindings continue to work.

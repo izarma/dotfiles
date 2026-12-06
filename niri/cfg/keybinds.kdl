@@ -6,68 +6,87 @@ binds {
     // ─── noctalia-shell keybinds ───
     // https://docs.noctalia.dev/getting-started/keybinds/
 
-    Mod+Shift+ESCAPE                     { show-hotkey-overlay; }
-
-    // ─── Focus / move ───
+    // ─── Focus ───
     Mod+W                               { focus-window-or-workspace-up; }
     Mod+A                               { focus-column-or-monitor-left; }
     Mod+S                               { focus-window-or-workspace-down; }
     Mod+D                               { focus-column-or-monitor-right; }
-    Mod+Alt+W                           { move-window-up-or-to-workspace-up; }
-    Mod+Alt+A                           { move-column-left-or-to-monitor-left; }
-    Mod+Alt+S                           { move-window-down-or-to-workspace-down; }
-    Mod+Alt+D                           { move-column-right-or-to-monitor-right; }
+    Mod+Home                            { focus-column-first; }
+    Mod+End                             { focus-column-last; }
 
     // ─── Workspaces ───
     Mod+Q                               { focus-workspace-up; }
     Mod+E                               { focus-workspace-down; }
-    Mod+Shift+Q                         { move-column-to-workspace-up; }
-    Mod+Shift+E                         { move-column-to-workspace-down; }
     Mod+Tab                             { focus-workspace-previous; }
+    // niri clamps the index, so this lands on the empty last workspace.
+    Mod+Space                           repeat=false { focus-workspace 255; }
 
-    // ─── Size and layout ───
+    // ─── Size ───
     Mod+F                               { maximize-column; }
-    Mod+Shift+F                         { fullscreen-window; }
     Mod+R                               { switch-preset-column-width; }
-    Mod+Shift+R                         { switch-preset-window-height; }
-    Mod+Z                               { maximize-window-to-edges; }
-    Mod+C                               { center-visible-columns; }
-    Mod+Shift+A                         { set-column-width "-10%"; }
-    Mod+Shift+D                         { set-column-width "+10%"; }
-    Mod+Shift+W                         { set-window-height "-10%"; }
-    Mod+Shift+S                         { set-window-height "+10%"; }
 
     // ─── Open / close / find ───
     Mod+X                               repeat=false { close-window; }
     Mod+T                               repeat=false hotkey-overlay-title="Open Terminal: tmux main" { spawn-sh "exec alacritty --command \"$HOME/.local/bin/tmux-main\""; }
-    Mod+Shift+T                         repeat=false hotkey-overlay-title="Open Terminal: Alacritty" { spawn "alacritty"; }
+    Mod+Return                          repeat=false hotkey-overlay-title="Open Terminal: Alacritty" { spawn "alacritty"; }
     Mod+V                               repeat=false { toggle-overview; }
-    Mod+Shift+V                         { toggle-window-floating; }
     Mod+G                               repeat=false hotkey-overlay-title="App Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
-    // niri clamps the index, so this lands on the empty last workspace.
-    Mod+Shift+G                         repeat=false { focus-workspace 255; }
-
-    // ─── Screenshots ───
     Mod+B                               { screenshot; }
-    Mod+Shift+B                         { screenshot-window; }
-    Mod+Ctrl+B                          { screenshot-screen; }
 
-    // ─── Layout (Mod+Ctrl) ───
-    Mod+Ctrl+A                          { consume-or-expel-window-left; }
-    Mod+Ctrl+D                          { consume-or-expel-window-right; }
-    Mod+Ctrl+F                          { expand-column-to-available-width; }
-    Mod+Ctrl+C                          { center-column; }
-    Mod+Ctrl+G                          { toggle-column-tabbed-display; }
-    Mod+Ctrl+V                          { switch-focus-between-floating-and-tiling; }
-
-    // ─── Shell panels (Mod+Ctrl) ───
-    Mod+Ctrl+S                          hotkey-overlay-title="Settings" { spawn-sh "noctalia msg settings-toggle"; }
-    Mod+Ctrl+Z                          hotkey-overlay-title="Control Center" { spawn-sh "noctalia msg panel-toggle control-center"; }
-    Mod+Ctrl+R                          hotkey-overlay-title="Wallpaper Selector" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
-    Mod+Ctrl+X                          hotkey-overlay-title="Lock Screen" { spawn-sh "noctalia msg session lock"; }
-    Mod+Ctrl+Q                          hotkey-overlay-title="Session Menu" { spawn-sh "noctalia msg panel-toggle session"; }
-
+    // ─── Help ───
+    // Keep this available even when keyd is unavailable.
     Mod+Slash                           { show-hotkey-overlay; }
+
+    // ─── Emergency escape (shortcut inhibitor) ───
+    Mod+Escape                          allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // ─── Mouse wheel (vertical wheel only) ───
+
+    Mod+WheelScrollDown                 cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp                   cooldown-ms=150 { focus-workspace-up; }
+
+    // These fallback entries retain the overlay items while keyd intercepts them.
+    Mod+Z                               hotkey-overlay-title="Resize mode (Super+Z, then keys)" { spawn-sh "notify-send 'keyd is not running: modes unavailable'"; }
+    Mod+C                               hotkey-overlay-title="Rearrange mode (Super+C, then keys)" { spawn-sh "notify-send 'keyd is not running: modes unavailable'"; }
+    Mod+Grave                           hotkey-overlay-title="System menu (Super+Grave, then a key)" { spawn-sh "notify-send 'keyd is not running: modes unavailable'"; }
+
+    // ─── Resize mode ───
+    Alt+F13                             hotkey-overlay-title="[Resize] a: width -10%" { set-column-width "-10%"; }
+    Alt+F14                             hotkey-overlay-title="[Resize] d: width +10%" { set-column-width "+10%"; }
+    Alt+F15                             hotkey-overlay-title="[Resize] w: height -10%" { set-window-height "-10%"; }
+    Alt+F16                             hotkey-overlay-title="[Resize] s: height +10%" { set-window-height "+10%"; }
+    Alt+F17                             hotkey-overlay-title="[Resize] r: preset height" { switch-preset-window-height; }
+    Alt+F18                             hotkey-overlay-title="[Resize] e: expand to free width" { expand-column-to-available-width; }
+    Alt+F19                             hotkey-overlay-title="[Resize] f: fullscreen" { fullscreen-window; }
+    Alt+F20                             hotkey-overlay-title="[Resize] m: maximize to edges" { maximize-window-to-edges; }
+
+    // ─── Rearrange mode ───
+    Ctrl+F13                            hotkey-overlay-title="[Rearrange] w: move up" { move-window-up-or-to-workspace-up; }
+    Ctrl+F14                            hotkey-overlay-title="[Rearrange] a: move left" { move-column-left-or-to-monitor-left; }
+    Ctrl+F15                            hotkey-overlay-title="[Rearrange] s: move down" { move-window-down-or-to-workspace-down; }
+    Ctrl+F16                            hotkey-overlay-title="[Rearrange] d: move right" { move-column-right-or-to-monitor-right; }
+    Ctrl+F17                            hotkey-overlay-title="[Rearrange] q: column to workspace up" { move-column-to-workspace-up; }
+    Ctrl+F18                            hotkey-overlay-title="[Rearrange] e: column to workspace down" { move-column-to-workspace-down; }
+    Ctrl+F19                            hotkey-overlay-title="[Rearrange] Home: column to first" { move-column-to-first; }
+    Ctrl+F20                            hotkey-overlay-title="[Rearrange] End: column to last" { move-column-to-last; }
+    Ctrl+F21                            hotkey-overlay-title="[Rearrange] h: consume/expel left" { consume-or-expel-window-left; }
+    Ctrl+F22                            hotkey-overlay-title="[Rearrange] l: consume/expel right" { consume-or-expel-window-right; }
+    Ctrl+F23                            hotkey-overlay-title="[Rearrange] g: tabbed column" { toggle-column-tabbed-display; }
+    Ctrl+F24                            hotkey-overlay-title="[Rearrange] v: toggle floating" { toggle-window-floating; }
+    Ctrl+Shift+F13                      hotkey-overlay-title="[Rearrange] f: floating/tiling focus" { switch-focus-between-floating-and-tiling; }
+    Ctrl+Shift+F14                      hotkey-overlay-title="[Rearrange] r: center column" { center-column; }
+    Ctrl+Shift+F15                      hotkey-overlay-title="[Rearrange] t: center visible columns" { center-visible-columns; }
+
+    // ─── System menu ───
+    Ctrl+Alt+F13                        hotkey-overlay-title="[System] s: settings" { spawn-sh "noctalia msg settings-toggle"; }
+    Ctrl+Alt+F14                        hotkey-overlay-title="[System] z: control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Ctrl+Alt+F15                        hotkey-overlay-title="[System] r: wallpaper selector" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
+    Ctrl+Alt+F16                        hotkey-overlay-title="[System] x: lock screen" { spawn-sh "noctalia msg session lock"; }
+    Ctrl+Alt+F17                        hotkey-overlay-title="[System] q: session menu" { spawn-sh "noctalia msg panel-toggle session"; }
+    Ctrl+Alt+F18                        hotkey-overlay-title="[System] b: screenshot screen" { screenshot-screen; }
+    Ctrl+Alt+F19                        hotkey-overlay-title="[System] w: screenshot window" { screenshot-window; }
+    Ctrl+Alt+F20                        hotkey-overlay-title="[System] p: monitors off" { power-off-monitors; }
+    Ctrl+Alt+F21                        hotkey-overlay-title="[System] h: hotkey overlay" { show-hotkey-overlay; }
 
     // ─── Media Controls ───
     XF86AudioRaiseVolume                allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
@@ -83,44 +102,6 @@ binds {
     XF86MonBrightnessUp                 allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
     XF86MonBrightnessDown               allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }
 
-    // ─── Arrows, first / last, monitors ───
-    Mod+Left                            { focus-column-or-monitor-left; }
-    Mod+Right                           { focus-column-or-monitor-right; }
-    Mod+Up                              { focus-window-or-workspace-up; }
-    Mod+Down                            { focus-window-or-workspace-down; }
-
-    Mod+Home                            { focus-column-first; }
-    Mod+End                             { focus-column-last; }
-    Mod+CTRL+Home                       { move-column-to-first; }
-    Mod+CTRL+End                        { move-column-to-last; }
-
-    Mod+Shift+Left                      { move-column-left-or-to-monitor-left; }
-    Mod+Shift+Right                     { move-column-right-or-to-monitor-right; }
-    Mod+Shift+UP                        { move-window-up-or-to-workspace-up; }
-    Mod+Shift+Down                      { move-window-down-or-to-workspace-down; }
-
-    // ─── Mouse wheel (Shift = move; Ctrl = remap vertical wheel to horizontal) ───
-    Mod+WheelScrollDown                 cooldown-ms=150 { focus-workspace-down; }
-    Mod+WheelScrollUp                   cooldown-ms=150 { focus-workspace-up; }
-    Mod+Shift+WheelScrollDown           cooldown-ms=150 { move-column-to-workspace-down; }
-    Mod+Shift+WheelScrollUp             cooldown-ms=150 { move-column-to-workspace-up; }
-
-    Mod+WheelScrollRight                { focus-column-right; }
-    Mod+WheelScrollLeft                 { focus-column-left; }
-    Mod+Shift+WheelScrollRight          { move-column-right; }
-    Mod+Shift+WheelScrollLeft           { move-column-left; }
-
-    Mod+CTRL+WheelScrollDown            { focus-column-right; }
-    Mod+CTRL+WheelScrollUp              { focus-column-left; }
-    Mod+CTRL+Shift+WheelScrollDown      { move-column-right; }
-    Mod+CTRL+Shift+WheelScrollUp        { move-column-left; }
-
-    // ─── Emergency Escape Key ───
-    Mod+ESCAPE                          allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
-
-    Mod+Grave                           allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
-
-    // ─── Exit / Power ───
-    CTRL+ALT+Delete                     { quit; } // Also quits Niri
-    Mod+Shift+P                         { power-off-monitors; }
+    // ─── Exit ───
+    CTRL+ALT+Delete                     { quit; }
 }

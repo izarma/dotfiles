@@ -5,7 +5,7 @@ set-option global tabstop 4
 set-option global scrolloff 8,3
 set-option global autoreload yes
 
-# WASD/HJKL swap: wasd extends the selection, WASD moves the cursor
+
 evaluate-commands %sh{
     for pair in w:k:W:K a:h:A:H s:j:S:J d:l:D:L; do
         IFS=: read -r l r L R <<EOF2
@@ -17,7 +17,7 @@ EOF2
         done
     done
 }
-# goto and view menus
+
 map global goto w k
 map global goto a h
 map global goto s j
@@ -29,10 +29,10 @@ map global view a h
 map global view s j
 map global view d l
 
-# space cancels the selection
+
 map global normal <space> ';'
 
-# Clipboard: wl-copy on Wayland, otherwise through tmux (OSC 52)
+
 hook global RegisterModified '"' %{
     nop %sh{
         if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then

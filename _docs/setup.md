@@ -56,6 +56,11 @@ cd ~/dotfiles
 | `niri`       | `~/.config/niri/`                 |
 | `noctalia`   | `~/.config/noctalia/`             |
 
+On desktop, customize the output block in `niri/cfg/display.kdl`: `niri msg
+outputs` lists the connected output names; replace the sample connector and
+resolution/scale with the values for this machine, then remove the `/-` prefix
+to enable the block.
+
 Noctalia also stores its GUI-managed settings outside `~/.config`, in
 `~/.local/state/noctalia/settings.toml`. `dots` doesn't stow that, so it's
 tracked at `_noctalia-state/settings.toml` and linked by hand:
@@ -91,7 +96,7 @@ conflict, back up or merge the file, then rerun:
 ./dots sync <package>
 ```
 
-# `dots` helper
+## `dots` helper
 
 Manage stow packages from `~/dotfiles`. Run `~/dotfiles/dots` or symlink it into
 `~/.local/bin`.
