@@ -9,15 +9,15 @@ everywhere, including servers with no keyd.
 | Key           | tmux                           | niri                            |
 | ------------- | ------------------------------ | ------------------------------- |
 | `W A S D`     | focus pane                     | focus window / column           |
-| `Alt+WASD`    | move pane                      | move window / column            |
+| `Alt+WASD`    | —                              | move window / column            |
 | `Q` / `E`     | previous / next window         | workspace up / down             |
-| `Shift+Q/E`   | pane to previous / next window | column to workspace up / down   |
+| `Shift+Q/E`   | —                              | column to workspace up / down   |
 | `Tab`         | last window                    | previous workspace              |
 | `F`           | zoom pane                      | maximize column                 |
 | `Shift+F`     | toggle status bar              | fullscreen                      |
 | `R`           | synchronize panes (broadcast)  | next preset width               |
 | `Shift+R`     | reload config                  | next preset height              |
-| `Shift+WASD`  | resize pane                    | resize window / column          |
+| `Shift+WASD`  | —                              | resize window / column          |
 | `X`           | close pane (press twice)       | close window (once)             |
 | `Shift+X`     | detach (logs out over SSH)     | —                               |
 | `T`           | split to the right             | terminal (tmux main)            |
@@ -34,9 +34,9 @@ everywhere, including servers with no keyd.
 
 - `WASD` and arrows both fall through at the edges: left/right to the next
   monitor, up/down to the next workspace.
-- Resize: tap `Caps Lock` then `Shift+WASD` in tmux, `Super+Shift+WASD` in niri.
-  `A` / `W` shrink, `D` / `S` grow. Resize and pane focus stop at edges or
-  minimum sizes. For bursts, `Caps Lock` `Z` opens resize mode.
+- Resize: `Super+Shift+WASD` in niri; in tmux, resize mode (`Caps Lock` `Z`),
+  where `A` / `W` shrink and `D` / `S` grow. Pane focus stops at edges or
+  minimum sizes.
 
 ### niri only: `Super+Ctrl`
 
@@ -62,9 +62,11 @@ then the key. Reload the config with `prefix Shift+R`.
 
 ### Other prefix chords
 
-| Key        | Action      |
-| ---------- | ----------- |
-| `prefix "` | split below |
+| Key        | Action                             |
+| ---------- | ---------------------------------- |
+| `prefix "` | split below                       |
+| `prefix y` | yank visible pane to clipboard    |
+| `prefix Y` | yank full scrollback to clipboard |
 
 ### Copy mode (`Caps Lock` then `B`)
 
@@ -79,6 +81,9 @@ then the key. Reload the config with `prefix Shift+R`.
 | `c` / `y`    | copy and exit                            |
 | `f`          | exit                                     |
 
+Next word has no key yet; it will be picked together with kakoune's word
+motions and mirrored here.
+
 ### Resize mode (`Caps Lock` then `Z`)
 
 | Key          | Action                              |
@@ -90,16 +95,35 @@ then the key. Reload the config with `prefix Shift+R`.
 
 ### Rearrange mode (`Caps Lock` then `C`)
 
-| Key          | Action                           |
-| ------------ | -------------------------------- |
-| `WASD`       | swap pane in that direction      |
-| `Q` / `E`    | join into previous / next window |
-| `Esc` / `F`  | leave                            |
+| Key          | Action                                |
+| ------------ | ------------------------------------- |
+| `WASD`       | swap pane in that direction           |
+| `q` / `e`    | push pane into previous / next window |
+| `Q` / `E`    | pull pane from previous / next window |
+| `,` / `.`    | swap window with previous / next      |
+| `r`          | rotate panes                          |
+| `b`          | break pane to its own window          |
+| `Esc` / `F`  | leave                                 |
+
+Lowercase pushes the current pane into a neighbour, uppercase pulls the
+neighbour's pane in. `,` / `.` are the unshifted arrow keys. Stock prefixes
+still apply outside the mode: `!` break-pane, `.` move-window, `,`
+rename-window, `=` choose-buffer, `m` marks a pane.
 
 Both modes are sticky and client-local; they do not auto-exit. `Esc`, `f`, or
 any unbound key leaves, and an unbound key is swallowed rather than typed into
 the pane. The status line shows `RESIZE` or `REARRANGE`. `F12` still toggles SSH
 passthrough. Leave the mode before using another prefix chord.
+
+### Mouse
+
+tmux defaults: the wheel scrolls, drag selects, dragging a border resizes,
+middle-click pastes, right-click opens context menus. On top of that:
+
+- `Alt` + wheel: previous / next window
+- `Alt` + middle click: pick a paste buffer
+- Ctrl+click a status-bar window: swap it with the marked pane's window
+  (`prefix m` marks a pane)
 
 ### Sessionizer
 
