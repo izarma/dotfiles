@@ -6,6 +6,8 @@ set-option global scrolloff 8,3
 set-option global autoreload yes
 
 
+# Crossed swap: each pair maps to its hjkl key with the case flipped, so the
+# plain key runs the uppercase (extend) command and Shift runs lowercase (move).
 evaluate-commands %sh{
     for pair in w:k:W:K a:h:A:H s:j:S:J d:l:D:L; do
         IFS=: read -r l r L R <<EOF2
@@ -32,14 +34,15 @@ map global view d l
 
 map global normal <space> ';'
 
-
 hook global RegisterModified '"' %{
     nop %sh{
         if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then
             printf "%s" "$kak_main_reg_dquote" | wl-copy --foreground > /dev/null 2>&1 &
         elif [ -n "$TMUX" ]; then
             printf "%s" "$kak_main_reg_dquote" | tmux load-buffer -w - >/dev/null 2>&1
-        elif [ -t 2 ]; then
+        else
+            # %sh stderr is captured by kakoune, so [ -t 2 ] never
+            # matched; just try the terminal, silently if there is none
             encoded=$(printf '%s' "$kak_main_reg_dquote" | base64 | tr -d '\n')
             printf '\e]52;c;%s\e\\' "$encoded" > /dev/tty 2>/dev/null
         fi
@@ -52,3 +55,59 @@ evaluate-commands %sh{
         echo 'map global normal P "<a-!>wl-paste --no-newline<ret>"'
     fi
 }
+
+# builtins: comment, file picker, git, grep, editorconfig
+
+# toggle comments
+map global normal '#' :comment-line<ret>
+
+# :find — file picker with live menu completion, no fzf needed
+define-command find -params 1 %{ edit %arg{1} }
+# try keeps kakoune < 2022.10 (no complete-command) loading the rest
+try %{ complete-command -menu find shell-script-candidates %{
+    command -v rg >/dev/null 2>&1 && rg --files --hidden --glob '!.git' \
+        || find . -type f -not -path '*/.git/*' } }
+
+# git gutter via builtin git.kak (:git blame|status|log on demand);
+# try keeps files outside any repo quiet. WinCreate covers `kak file`
+# and `:new`; BufOpenFile covers `:edit`/`:find` in an existing window
+hook global WinCreate .* %{ try %{ git show-diff } }
+hook global BufOpenFile .* %{ try %{ git show-diff } }
+hook global BufWritePost .* %{ try %{ git update-diff } }
+
+# :grep prefers rg when installed; grep.kak evals this string.
+# no quoting allowed: older grep.kak runs it unquoted, so quotes
+# would end up inside the arguments
+set-option global grepcmd %sh{
+    if command -v rg >/dev/null 2>&1; then
+        echo "rg --column --no-heading --hidden --glob !.git"
+    else
+        echo "grep -RHn"
+    fi
+}
+
+# .editorconfig (needs the editorconfig binary; stays quiet without it)
+hook global BufOpenFile .* %{ try %{ editorconfig-load } }
+hook global BufNewFile .* %{ try %{ editorconfig-load } }
+
+# windowing: tmux / niri integration, builtin
+# kakoune auto-detects the environment: `:new` opens a second client of
+# this session — a tmux split (any version), or a window under niri/wayland
+# (niri consume needs kakoune > 2026.05, else a plain alacritty window).
+# `:ide` makes a two-pane layout: grep/make output goes to the tools
+# client, jumps land in main.
+hook global ModuleLoaded tmux %{
+    alias global terminal tmux-terminal-vertical
+    try %{ set-option global windowing_placement vertical }
+}
+
+define-command ide -params 0..1 %{
+    try %{ rename-session %arg{1} }
+    rename-client main
+    set-option global jumpclient main
+    new rename-client tools
+    set-option global toolsclient tools
+}
+
+set-face global PrimarySelection black,green
+set-face global SecondarySelection black,cyan

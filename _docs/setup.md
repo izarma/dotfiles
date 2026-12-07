@@ -46,7 +46,7 @@ cd ~/dotfiles
 
 | Package      | Lands at                          |
 | ------------ | --------------------------------- |
-| `bash`       | `~/.bashrc`, `~/.bash_profile`, `~/.bash_logout` |
+| `bash`       | `~/                               |
 | `bin`        | `~/.local/bin/`                   |
 | `tmux`       | `~/.config/tmux/tmux.conf`        |
 | `kak`        | `~/.config/kak/kakrc`             |
@@ -84,13 +84,9 @@ sudo ln -sfn ~/dotfiles/_keyd/default.conf /etc/keyd/default.conf
 sudo systemctl enable --now keyd
 ```
 
-Notes:
-
-- `~` expands before `sudo`, so the link points at the user's `~/dotfiles`.
-
 ### keyd mode indicator (noctalia bar widget)
 
-`_noctalia-state/settings.toml` already registers the `izarma/keyd-mode` plugin
+`_noctalia-state/settings.toml` registers the `izarma/keyd-mode` plugin
 (via a path source), enables it, and puts its `mode` widget in the bar. The only
 extra step is read access to the keyd control socket:
 

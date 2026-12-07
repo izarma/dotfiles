@@ -206,19 +206,17 @@ creates a nested session.
 
 ## kakoune
 
-In normal mode `WASD` replaces `HJKL`. It is a straight swap, so whatever was on
-`w/a/s/d` is now on the matching vim key. `Shift`, `Alt` and `Alt+Shift` follow
-the same rule. Arrows still work.
+In normal mode `WASD` replaces `HJKL` with a crossed swap: each `w/a/s/d` maps
+to the matching `hjkl` key with its case flipped, so the plain key extends the
+selection and `Shift` moves. Extending by default is intentional; `Space`
+collapses the selection back to the cursor. Arrows still work.
 
-Selection model: moving the cursor always extends the selection; `Space`
-collapses it back to a single character at the cursor.
-
-| Move | Extend    | Displaced command now on | Does                 |
-| ---- | --------- | ------------------------ | -------------------- |
-| `w`  | `W`       | `k`                      | next word            |
-| `a`  | `A`       | `h`                      | append               |
-| `s`  | `S`       | `j`                      | select regex matches |
-| `d`  | `D`       | `l`                      | delete               |
+| Extend | Move | Displaced command now on | Does                 |
+| ------ | ---- | ------------------------ | -------------------- |
+| `w`    | `W`  | `k`                      | next word            |
+| `a`    | `A`  | `h`                      | append               |
+| `s`    | `S`  | `j`                      | select regex matches |
+| `d`    | `D`  | `l`                      | delete               |
 
 - Examples: `Alt+l` deletes without yanking; `Alt+h` selects the whole object.
 - Goto (`g`) and view (`v`) menus also use `WASD`. Last buffer is `g h`; down a
@@ -226,6 +224,20 @@ collapses it back to a single character at the cursor.
 - Object keys are unchanged (`Alt+i` then `w` is still "word").
 - Since keyd consumes `Caps Lock`, `w/a/s/d` always mean the swapped keys in
   kakoune.
+
+### Commands
+
+| Key / command  | Action                                              |
+| -------------- | --------------------------------------------------- |
+| `#`            | toggle comment on the selection (all filetypes)     |
+| `:find <name>` | open a file via live menu completion (rg/find)      |
+| `:grep`        | search (rg if installed, else grep)                 |
+| `:git <sub>`   | `blame` / `status` / `log`                          |
+| `:new`         | second client of this session (tmux/niri window)    |
+| `:ide [name]`  | two-pane layout: `main` + `tools` for grep/make     |
+
+Git gutter and `.editorconfig` apply automatically on open/save when their
+binaries are available.
 
 ---
 
