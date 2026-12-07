@@ -11,8 +11,11 @@ binds {
     Mod+A                               { focus-column-or-monitor-left; }
     Mod+S                               { focus-window-or-workspace-down; }
     Mod+D                               { focus-column-or-monitor-right; }
-    Mod+Home                            { focus-column-first; }
-    Mod+End                             { focus-column-last; }
+    Mod+Shift+A                         hotkey-overlay-title="Focus first column" { focus-column-first; }
+    Mod+Shift+D                         hotkey-overlay-title="Focus last column" { focus-column-last; }
+    // Hidden from the overlay (null title); Shift+A/D is the primary binding.
+    Mod+Home                            hotkey-overlay-title=null { focus-column-first; }
+    Mod+End                             hotkey-overlay-title=null { focus-column-last; }
 
     // ─── Workspaces ───
     Mod+Q                               { focus-workspace-up; }
@@ -20,6 +23,7 @@ binds {
     Mod+Tab                             { focus-workspace-previous; }
     // niri clamps the index, so this lands on the empty last workspace.
     Mod+Space                           repeat=false { focus-workspace 255; }
+    // Mod+Tab/Mod+Grave intentionally shadow the stock Alt+... defaults.
 
     // ─── Size ───
     Mod+F                               { maximize-column; }
@@ -32,6 +36,8 @@ binds {
     Mod+V                               repeat=false { toggle-overview; }
     Mod+G                               repeat=false hotkey-overlay-title="App Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+B                               { screenshot; }
+    // Region selection continues with the mouse, so the dedicated key fits that flow.
+    Print                               repeat=false { screenshot; }
 
     // ─── Help ───
     // Keep this available even when keyd is unavailable.

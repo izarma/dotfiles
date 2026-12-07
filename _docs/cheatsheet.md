@@ -6,43 +6,52 @@ Left hand plus mouse: hold `Super` (thumb) for niri, tap `Caps Lock` for the tmu
 prefix, hold `Caps Lock` (~300 ms) to toggle caps lock. The tmux prefix remains
 `C-b` on systems without keyd.
 
-Rule for niri: every regular bind is `Super` + one key. Anything that used to
-need `Ctrl`, `Alt` or `Shift` is a mode key or a mouse action.
+Rule for niri: every regular bind is `Super` + one key. `Shift` extends a key
+you already know (`Shift+A/D` = first/last column). Anything that would need
+`Ctrl` or `Alt` is a mode key or a mouse action.
 
-| Key       | tmux                           | niri (`Super` + key)            |
-| --------- | ------------------------------ | ------------------------------- |
-| `W A S D` | focus pane                     | focus window / column           |
-| `Q` / `E` | previous / next window         | workspace up / down             |
-| `Tab`     | last window                    | previous workspace              |
-| `F`       | zoom pane                      | maximize column                 |
-| `R`       | synchronize panes (broadcast)  | next preset width               |
-| `X`       | close pane (press twice)       | close window (once)             |
-| `T`       | split to the right             | terminal (tmux main)            |
-| `Return`  | —                              | plain Alacritty                 |
-| `V`       | window / pane tree             | overview                        |
-| `G`       | sessionizer                    | app launcher                    |
-| `Space`   | —                              | empty workspace                 |
-| `B`       | copy mode                      | screenshot region               |
-| `Z`       | resize mode                    | resize mode                     |
-| `C`       | rearrange mode                 | rearrange mode                  |
-| `Grave`   | —                              | system menu                     |
-| `Esc`     | —                              | shortcut inhibitor toggle       |
-| `/`       | —                              | hotkey overlay (lists the modes)|
-| `Home/End`| —                              | focus first / last column       |
+| Key         | tmux                            | niri (`Super` + key)            |
+| ----------- | ------------------------------- | ------------------------------- |
+| `W A S D`   | focus pane                      | focus window / column           |
+| `Q` / `E`   | previous / next window          | workspace up / down             |
+| `Tab`       | last window                     | previous workspace              |
+| `f` / `F`   | zoom pane / toggle status bar   | maximize column                 |
+| `r` / `R`   | synchronize panes / reload      | next preset width               |
+| `x` / `X`   | close pane (twice) / detach     | close window (once)             |
+| `t` / `T`   | split right / split below       | terminal (tmux main)            |
+| `Return`    | —                               | plain Alacritty                 |
+| `v` / `V`   | window tree / popup shell       | overview                        |
+| `g` / `G`   | sessionizer / new window        | app launcher                    |
+| `Space`     | —                               | empty workspace                 |
+| `b` / `B`   | copy mode / paste buffer        | screenshot region               |
+| `Z`         | resize mode                     | resize mode                     |
+| `C`         | rearrange mode                  | rearrange mode                  |
+| `Grave`     | —                               | system menu                     |
+| `Esc`       | —                               | shortcut inhibitor toggle       |
+| `/`         | —                               | hotkey overlay (lists the modes)|
+| `Shift+A/D` | —                               | first / last column             |
+| `Home/End`  | —                               | first / last column (alias)     |
+| `Print`     | —                               | screenshot region (mouse flow)  |
 
 `WASD` falls through at the edges: left/right to the next monitor, up/down to
-the next workspace. Arrow keys are not bound in niri.
+the next workspace. Arrow keys are not bound in niri. `Alt+Tab` (recent
+windows) and `Alt+Grave` (recent windows of the same app) are niri defaults
+since 25.11 and work without any config; the `Mod+` variants are shadowed by
+the binds above.
 
 ### niri modes (keyd)
 
 Tap the entry chord, **release `Super`**, then press the mode keys. Sticky modes
-stay on until `Esc`; any other typing, navigation, function or keypad key leaves
-the mode and is swallowed. Modifiers and `Caps Lock` pass through, so the tmux
-prefix still works inside a mode. Press `Esc`
-before entering another mode or using a plain `Super` chord. The hotkey overlay
-shows the mode chords, while each entry's title carries the real letter.
+stay on until `Esc`; any other typing, navigation, function or keypad key
+leaves the mode and is swallowed. Modifiers and `Caps Lock` pass through, so
+the tmux prefix still works inside a mode. A bare `z` or `c` switches directly
+between the two sticky modes; avoid `Super+Z`/`Super+C` while a mode is already
+active (the chord stacks a second layer - use the bare keys). The hotkey
+overlay shows the mode chords, while each entry's title carries the real
+letter. While a mode is active the noctalia bar shows `RESIZE`, `REARRANGE` or
+`SYSTEM` (see the setup docs).
 
-**Resize** (`Super+Z`; `z` exits)
+**Resize** (`Super+Z`; `z` or `Esc` exits, `c` switches to rearrange)
 
 | Key       | Action                                |
 | --------- | ------------------------------------- |
@@ -55,7 +64,7 @@ shows the mode chords, while each entry's title carries the real letter.
 
 Hold a key to repeat. For big changes use `Super` + right-drag.
 
-**Rearrange** (`Super+C`; `c` exits)
+**Rearrange** (`Super+C`; `c` or `Esc` exits, `z` switches to resize)
 
 | Key       | Action                                       |
 | --------- | -------------------------------------------- |
@@ -85,8 +94,8 @@ Hold a key to repeat. For big changes use `Super` + right-drag.
 | -------------------------- | ----------------------------------------- |
 | `Super` + left-drag        | move window (right-click mid-drag floats) |
 | `Super` + right-drag       | resize window                             |
-| double-click left/right edge | column expands to full workspace width    |
-| double-click top/bottom edge | reset window height to automatic          |
+| double-click left/right edge | column expands to full workspace width  |
+| double-click top/bottom edge | reset window height to automatic        |
 | `Super` + middle-drag      | horiz: scroll view / vert: switch workspace |
 | `Super` + wheel            | workspace up / down                       |
 | Top-left hot corner        | overview                                  |
@@ -105,8 +114,13 @@ Reload the config with `prefix Shift+R`.
 | Key        | Action                             |
 | ---------- | ---------------------------------- |
 | `prefix "` | split below                       |
+| `prefix B` | paste buffer                       |
+| `prefix V` | popup shell in the current dir     |
 | `prefix y` | yank visible pane to clipboard    |
 | `prefix Y` | yank full scrollback to clipboard |
+
+Stock bindings still apply: `p`/`n` previous/next window, `!` break-pane,
+`.` move-window, `,` rename-window, `=` choose-buffer, `m` marks a pane.
 
 ### Copy mode (`Caps Lock` then `B`)
 
@@ -115,11 +129,14 @@ Reload the config with `prefix Shift+R`.
 | `WASD`       | move                                     |
 | `Shift+WASD` | select                                   |
 | `q` / `e`    | half page up / down                      |
-| `z`          | previous word                            |
+| `b`          | previous word                            |
 | `x`          | select line                              |
 | `v`          | start selection                          |
 | `c` / `y`    | copy and exit                            |
 | `f`          | exit                                     |
+
+`w` (stock next-word) was remapped to cursor-up, so jump back with `b` or use
+the half-pages and `/` `?` search.
 
 ### Resize mode (`Caps Lock` then `Z`)
 
@@ -128,6 +145,7 @@ Reload the config with `prefix Shift+R`.
 | `WASD`       | resize (5 columns / 3 rows)         |
 | `Shift+WASD` | bigger steps (15 columns / 10 rows) |
 | `E`          | spread panes evenly                 |
+
 ### Rearrange mode (`Caps Lock` then `C`)
 
 | Key          | Action                                |
@@ -140,9 +158,7 @@ Reload the config with `prefix Shift+R`.
 | `b`          | break pane to its own window          |
 
 Lowercase pushes the current pane into a neighbour, uppercase pulls the
-neighbour's pane in. `,` / `.` are the unshifted arrow keys. Stock prefixes
-still apply outside the mode: `!` break-pane, `.` move-window, `,`
-rename-window, `=` choose-buffer, `m` marks a pane.
+neighbour's pane in. `,` / `.` are the unshifted arrow keys.
 
 Both modes are sticky and client-local; they do not auto-exit. `Esc`, `f`, or
 any unbound key leaves, and an unbound key is swallowed rather than typed into

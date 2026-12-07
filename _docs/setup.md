@@ -2,8 +2,7 @@
 
 Bring these dotfiles onto a fresh desktop or server.
 
-Configs are managed with [GNU stow](https://www.gnu.org/software/stow/) and
-driven by the `dots` helper in the repo root. The procedure is the same for both roles; only the package set differs.
+Configs are managed with [GNU stow](https://www.gnu.org/software/stow/) and driven by the `dots` helper in the repo root. The procedure is the same for both roles; only the package set differs.
 
 > Requirements: tmux ≥ 3.2.
 
@@ -89,6 +88,24 @@ Notes:
 
 - `~` expands before `sudo`, so the link points at the user's `~/dotfiles`.
 
+### keyd mode indicator (noctalia bar widget)
+
+`_noctalia-state/settings.toml` already registers the `izarma/keyd-mode` plugin
+(via a path source), enables it, and puts its `mode` widget in the bar. The only
+extra step is read access to the keyd control socket:
+
+```sh
+sudo usermod -aG keyd "$USER"        # once; log out and back in afterwards
+ls -l /var/run/keyd.socket           # should show the keyd group
+```
+
+Notes:
+
+- The `keyd` group can inject keystrokes system-wide through the socket; treat
+  membership like `wheel`. Fine on single-user machines.
+- Without the group (or while keyd is down) the widget stays hidden and the
+  service retries every 10 s; nothing else breaks.
+
 `dots` invokes `stow` and treats existing conflicts as errors. If it reports a
 conflict, back up or merge the file, then rerun:
 
@@ -107,3 +124,24 @@ Manage stow packages from `~/dotfiles`. Run `~/dotfiles/dots` or symlink it into
 | `dots drop <name>`  | Unstow packages (repo copies stay untouched)              |
 | `dots sync [name]`  | Restow all (or named) packages, pruning obsolete links    |
 | `dots list`         | Show packages, layout kind and stow status                |
+
+## Dev notes
+
+The niri mode bindings depend on keyd translating their input keys into F13–F24
+chords; the XKB `fkeys:basic_13-24` option makes those keysyms available to niri.
+After editing `_keyd/default.conf`, validate and reload it with:
+
+```sh
+keyd check ~/dotfiles/_keyd/default.conf
+sudo keyd reload
+```
+
+Inside a sticky mode, a bare `z` or `c` swaps to the other mode via keyd
+`swap()`. The `_noctalia-plugin/keyd-mode` plugin streams `keyd listen` and
+turns layer changes into the noctalia bar widget (installed during setup).
+
+The tmux config enables OSC 52 clipboard forwarding; use tmux's
+`set-clipboard external` option on untrusted hosts. Kakoune uses `wl-copy` and
+`wl-paste` on Wayland, otherwise it writes through tmux or directly to a TTY via
+OSC 52. If a bad keyd config leaves the keyboard unusable,
+`backspace+escape+enter` kills keyd.
