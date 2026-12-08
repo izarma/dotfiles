@@ -27,7 +27,9 @@ binds {
 
     // ─── Size ───
     Mod+F                               { maximize-column; }
+    Mod+Shift+F                         { fullscreen-window; }
     Mod+R                               { switch-preset-column-width; }
+    Mod+Shift+R                         { switch-preset-column-width-back; }
 
     // ─── Open / close / find ───
     Mod+X                               repeat=false { close-window; }
@@ -50,6 +52,9 @@ binds {
 
     Mod+WheelScrollDown                 cooldown-ms=150 { focus-workspace-down; }
     Mod+WheelScrollUp                   cooldown-ms=150 { focus-workspace-up; }
+    // Shift+wheel is the universal horizontal scroll: walk the columns.
+    Mod+Shift+WheelScrollDown           { focus-column-right; }
+    Mod+Shift+WheelScrollUp             { focus-column-left; }
 
     // These fallback entries retain the overlay items while keyd intercepts them.
     Mod+Z                               hotkey-overlay-title="Resize mode (Super+Z, then keys)" { spawn-sh "notify-send 'keyd is not running: modes unavailable'"; }
@@ -57,42 +62,48 @@ binds {
     Mod+Grave                           hotkey-overlay-title="System menu (Super+Grave, then a key)" { spawn-sh "notify-send 'keyd is not running: modes unavailable'"; }
 
     // ─── Resize mode ───
-    Alt+F13                             hotkey-overlay-title="[Resize] a: width -10%" { set-column-width "-10%"; }
-    Alt+F14                             hotkey-overlay-title="[Resize] d: width +10%" { set-column-width "+10%"; }
-    Alt+F15                             hotkey-overlay-title="[Resize] w: height -10%" { set-window-height "-10%"; }
-    Alt+F16                             hotkey-overlay-title="[Resize] s: height +10%" { set-window-height "+10%"; }
+    // Shift = 3x step (same ratio as tmux). keyd emits the plain chord and the
+    // physically held Shift rides along, so the Shift rows need no keyd rules.
+    Alt+F13                             hotkey-overlay-title="[Resize] a: width -10% (Shift: -30%)" { set-column-width "-10%"; }
+    Alt+F14                             hotkey-overlay-title="[Resize] d: width +10% (Shift: +30%)" { set-column-width "+10%"; }
+    Alt+F15                             hotkey-overlay-title="[Resize] w: height -10% (Shift: -30%)" { set-window-height "-10%"; }
+    Alt+F16                             hotkey-overlay-title="[Resize] s: height +10% (Shift: +30%)" { set-window-height "+10%"; }
+    Alt+Shift+F13                       hotkey-overlay-title=null { set-column-width "-30%"; }
+    Alt+Shift+F14                       hotkey-overlay-title=null { set-column-width "+30%"; }
+    Alt+Shift+F15                       hotkey-overlay-title=null { set-window-height "-30%"; }
+    Alt+Shift+F16                       hotkey-overlay-title=null { set-window-height "+30%"; }
     Alt+F17                             hotkey-overlay-title="[Resize] r: preset height" { switch-preset-window-height; }
     Alt+F18                             hotkey-overlay-title="[Resize] e: expand to free width" { expand-column-to-available-width; }
-    Alt+F19                             hotkey-overlay-title="[Resize] f: fullscreen" { fullscreen-window; }
-    Alt+F20                             hotkey-overlay-title="[Resize] m: maximize to edges" { maximize-window-to-edges; }
+    Alt+F19                             hotkey-overlay-title="[Resize] f: maximize to edges" { maximize-window-to-edges; }
 
     // ─── Rearrange mode ───
+    // Shift+A/D is keyd's a/d chord plus the held Shift. No other
+    // Ctrl+Shift+F13..F24 chord may be bound here, or a stray Shift would fire it.
     Ctrl+F13                            hotkey-overlay-title="[Rearrange] w: move up" { move-window-up-or-to-workspace-up; }
     Ctrl+F14                            hotkey-overlay-title="[Rearrange] a: move left" { move-column-left-or-to-monitor-left; }
     Ctrl+F15                            hotkey-overlay-title="[Rearrange] s: move down" { move-window-down-or-to-workspace-down; }
     Ctrl+F16                            hotkey-overlay-title="[Rearrange] d: move right" { move-column-right-or-to-monitor-right; }
+    Ctrl+Shift+F14                      hotkey-overlay-title="[Rearrange] Shift+a: consume/expel left" { consume-or-expel-window-left; }
+    Ctrl+Shift+F16                      hotkey-overlay-title="[Rearrange] Shift+d: consume/expel right" { consume-or-expel-window-right; }
     Ctrl+F17                            hotkey-overlay-title="[Rearrange] q: column to workspace up" { move-column-to-workspace-up; }
     Ctrl+F18                            hotkey-overlay-title="[Rearrange] e: column to workspace down" { move-column-to-workspace-down; }
     Ctrl+F19                            hotkey-overlay-title="[Rearrange] Home: column to first" { move-column-to-first; }
     Ctrl+F20                            hotkey-overlay-title="[Rearrange] End: column to last" { move-column-to-last; }
-    Ctrl+F21                            hotkey-overlay-title="[Rearrange] h: consume/expel left" { consume-or-expel-window-left; }
-    Ctrl+F22                            hotkey-overlay-title="[Rearrange] l: consume/expel right" { consume-or-expel-window-right; }
+    Ctrl+F21                            hotkey-overlay-title="[Rearrange] f: floating/tiling focus" { switch-focus-between-floating-and-tiling; }
+    Ctrl+F22                            hotkey-overlay-title="[Rearrange] r: center column" { center-column; }
     Ctrl+F23                            hotkey-overlay-title="[Rearrange] g: tabbed column" { toggle-column-tabbed-display; }
     Ctrl+F24                            hotkey-overlay-title="[Rearrange] v: toggle floating" { toggle-window-floating; }
-    Ctrl+Shift+F13                      hotkey-overlay-title="[Rearrange] f: floating/tiling focus" { switch-focus-between-floating-and-tiling; }
-    Ctrl+Shift+F14                      hotkey-overlay-title="[Rearrange] r: center column" { center-column; }
-    Ctrl+Shift+F15                      hotkey-overlay-title="[Rearrange] t: center visible columns" { center-visible-columns; }
+    Mod+Ctrl+F13                        hotkey-overlay-title="[Rearrange] t: center visible columns" { center-visible-columns; }
 
     // ─── System menu ───
     Ctrl+Alt+F13                        hotkey-overlay-title="[System] s: settings" { spawn-sh "noctalia msg settings-toggle"; }
-    Ctrl+Alt+F14                        hotkey-overlay-title="[System] z: control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
-    Ctrl+Alt+F15                        hotkey-overlay-title="[System] r: wallpaper selector" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
+    Ctrl+Alt+F14                        hotkey-overlay-title="[System] c: control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Ctrl+Alt+F15                        hotkey-overlay-title="[System] t: theme (wallpaper selector)" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
     Ctrl+Alt+F16                        hotkey-overlay-title="[System] x: lock screen" { spawn-sh "noctalia msg session lock"; }
     Ctrl+Alt+F17                        hotkey-overlay-title="[System] q: session menu" { spawn-sh "noctalia msg panel-toggle session"; }
     Ctrl+Alt+F18                        hotkey-overlay-title="[System] b: screenshot screen" { screenshot-screen; }
     Ctrl+Alt+F19                        hotkey-overlay-title="[System] w: screenshot window" { screenshot-window; }
-    Ctrl+Alt+F20                        hotkey-overlay-title="[System] p: monitors off" { power-off-monitors; }
-    Ctrl+Alt+F21                        hotkey-overlay-title="[System] h: hotkey overlay" { show-hotkey-overlay; }
+    Ctrl+Alt+F20                        hotkey-overlay-title="[System] d: display off" { power-off-monitors; }
 
     // ─── Media Controls ───
     XF86AudioRaiseVolume                allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }

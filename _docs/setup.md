@@ -46,7 +46,7 @@ cd ~/dotfiles
 
 | Package      | Lands at                          |
 | ------------ | --------------------------------- |
-| `bash`       | `~/                               |
+| `bash`       | `~/`                              |
 | `bin`        | `~/.local/bin/`                   |
 | `tmux`       | `~/.config/tmux/tmux.conf`        |
 | `kak`        | `~/.config/kak/kakrc`             |
