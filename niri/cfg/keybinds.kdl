@@ -34,7 +34,7 @@ binds {
     // ─── Open / close / find ───
     Mod+X                               repeat=false { close-window; }
     Mod+T                               repeat=false hotkey-overlay-title="Open Terminal: tmux main" { spawn-sh "exec alacritty --command \"$HOME/.local/bin/tmux-main\""; }
-    Mod+Return                          repeat=false hotkey-overlay-title="Open Terminal: Alacritty" { spawn "alacritty"; }
+    Mod+Shift+T                         repeat=false hotkey-overlay-title="Open Terminal: Alacritty" { spawn "alacritty"; }
     Mod+V                               repeat=false { toggle-overview; }
     Mod+G                               repeat=false hotkey-overlay-title="App Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+B                               { screenshot; }

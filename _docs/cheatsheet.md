@@ -16,12 +16,11 @@ Lowercase means the key, uppercase means `Shift` + the key.
 | `f` / `F`   | zoom pane / toggle status bar        | maximize column / fullscreen             |
 | `r` / `R`   | type into all panes / reload config  | next / previous preset width             |
 | `x` / `X`   | close pane (press twice) / detach    | close window / —                         |
-| `t` / `T`   | split right / split below            | terminal (tmux `main`) / —               |
-| `Return`    | —                                    | terminal without tmux                    |
+| `t` / `T`   | split right / split below            | terminal (tmux `main`) / terminal without tmux |
 | `v` / `V`   | window tree / popup shell            | overview / —                             |
 | `g` / `G`   | [sessionizer](#sessionizer) / new window | app launcher / —                     |
 | `Space`     | —                                    | empty workspace                          |
-| `b` / `B`   | [copy mode](#copy-mode) / paste    | screenshot region (also `Print` alone) / — |
+| `b` / `B`   | [copy mode](#copy-mode) / paste      | screenshot region (also `Print` alone) / — |
 | `z`         | resize [mode](#modes)                | resize [mode](#modes)                    |
 | `c`         | rearrange [mode](#modes)             | rearrange [mode](#modes)                 |
 | `Grave`     | —                                    | system [mode](#system)                   |
