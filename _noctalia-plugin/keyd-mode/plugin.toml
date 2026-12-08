@@ -7,7 +7,7 @@ license = "MIT"
 dependencies = []
 tags = ["indicator", "bar", "keyboard"]
 icon = "keyboard"
-description = "Shows the active keyd layer (resize / rearrange / system) as a bar widget."
+description = "Shows the active keyd mode (resize / rearrange / system) as a bar widget."
 
 [[widget]]
 id = "mode"

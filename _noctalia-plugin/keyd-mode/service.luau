@@ -1,10 +1,6 @@
 --!nonstrict
 -- Headless service: streams `keyd listen` and publishes the active keyd layer
 -- to the plugin's shared state. The bar widget (widget.luau) watches it.
---
--- Requires read access to the keyd control socket: add your user to the
--- `keyd` group and log in again. If the socket is unreachable, this service
--- retries every 10 s, so the indicator recovers on its own.
 
 local LABELS = {
   resize = "RESIZE",

@@ -1,6 +1,4 @@
 --!nonstrict
--- Bar widget: shows the active keyd layer while a mode is on, hides itself
--- otherwise. Fed by the watcher service through the plugin's shared state.
 
 local GLYPHS = {
   RESIZE = "aspect-ratio",
@@ -17,7 +15,7 @@ local function render(mode)
   barWidget.setGlyph(GLYPHS[mode] or "keyboard")
   barWidget.setText(mode)
   barWidget.setColor("error")
-  barWidget.setTooltip("keyd layer active - Esc or any unbound key exits")
+  barWidget.setTooltip("Mode active - Esc or any unused key exits")
 end
 
 noctalia.state.watch("keyd.mode", render)
