@@ -5,14 +5,42 @@ set-option global tabstop 4
 set-option global scrolloff 8,3
 set-option global autoreload yes
 
-# Clipboard: wl-copy on Wayland, otherwise through tmux (OSC 52)
+
+evaluate-commands %sh{
+    for pair in w:k:W:K a:h:A:H s:j:S:J d:l:D:L; do
+        IFS=: read -r l r L R <<EOF2
+$pair
+EOF2
+        for m in "$l $R" "$r $l" "$L $r" "$R $L" \
+                 "<a-$l> <a-$r>" "<a-$r> <a-$l>" "<a-$L> <a-$R>" "<a-$R> <a-$L>"; do
+            echo "map global normal $m"
+        done
+    done
+}
+
+map global goto w k
+map global goto a h
+map global goto s j
+map global goto d l
+map global goto h a
+map global goto l d
+map global view w k
+map global view a h
+map global view s j
+map global view d l
+
+
+map global normal <space> ';'
+
 hook global RegisterModified '"' %{
     nop %sh{
         if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then
             printf "%s" "$kak_main_reg_dquote" | wl-copy --foreground > /dev/null 2>&1 &
         elif [ -n "$TMUX" ]; then
             printf "%s" "$kak_main_reg_dquote" | tmux load-buffer -w - >/dev/null 2>&1
-        elif [ -t 2 ]; then
+        else
+            # %sh stderr is captured by kakoune, so [ -t 2 ] never
+            # matched; just try the terminal, silently if there is none
             encoded=$(printf '%s' "$kak_main_reg_dquote" | base64 | tr -d '\n')
             printf '\e]52;c;%s\e\\' "$encoded" > /dev/tty 2>/dev/null
         fi
@@ -25,3 +53,49 @@ evaluate-commands %sh{
         echo 'map global normal P "<a-!>wl-paste --no-newline<ret>"'
     fi
 }
+
+map global normal '#' :comment-line<ret>
+
+define-command find -params 1 %{ edit %arg{1} }
+# try keeps kakoune < 2022.10 (no complete-command) loading the rest
+try %{ complete-command -menu find shell-script-candidates %{
+    command -v rg >/dev/null 2>&1 && rg --files --hidden --glob '!.git' \
+        || find . -type f -not -path '*/.git/*' } }
+
+# try keeps files outside any repo quiet. WinCreate covers `kak file`
+# and `:new`; BufOpenFile covers `:edit`/`:find` in an existing window
+hook global WinCreate .* %{ try %{ git show-diff } }
+hook global BufOpenFile .* %{ try %{ git show-diff } }
+hook global BufWritePost .* %{ try %{ git update-diff } }
+
+# :grep prefers rg when installed; grep.kak evals this string.
+# no quoting allowed: older grep.kak runs it unquoted, so quotes
+# would end up inside the arguments
+set-option global grepcmd %sh{
+    if command -v rg >/dev/null 2>&1; then
+        echo "rg --column --no-heading --hidden --glob !.git"
+    else
+        echo "grep -RHn"
+    fi
+}
+
+# try: stays quiet without the editorconfig binary
+hook global BufOpenFile .* %{ try %{ editorconfig-load } }
+hook global BufNewFile .* %{ try %{ editorconfig-load } }
+
+# niri consume needs kakoune > 2026.05, else `:new` opens a plain window
+hook global ModuleLoaded tmux %{
+    alias global terminal tmux-terminal-vertical
+    try %{ set-option global windowing_placement vertical }
+}
+
+define-command ide -params 0..1 %{
+    try %{ rename-session %arg{1} }
+    rename-client main
+    set-option global jumpclient main
+    new rename-client tools
+    set-option global toolsclient tools
+}
+
+set-face global PrimarySelection black,green
+set-face global SecondarySelection black,cyan

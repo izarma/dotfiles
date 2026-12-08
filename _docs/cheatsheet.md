@@ -1,75 +1,159 @@
 # Cheatsheet
 
-## `dots` helper
+Lowercase means the key, uppercase means `Shift` + the key.
 
-Manage stow packages from `~/dotfiles`. Run `~/dotfiles/dots` or symlink it into
-`~/.local/bin`.
+- **niri:** hold `Super` and press the key.
+- **tmux:** press the **prefix**, then the key. The prefix is a `Caps Lock` tap (or `Ctrl+b`). Hold `Caps Lock` (~300 ms) to toggle real caps lock.
 
-| Command             | What it does                                              |
-| ------------------- | --------------------------------------------------------- |
-| `dots add <name>`   | Move `~/.config/<name>` into the repo and stow it         |
-| `dots drop <name>`  | Unstow packages (repo copies stay untouched)              |
-| `dots sync [name]`  | Restow all (or named) packages, pruning obsolete links    |
-| `dots list`         | Show packages, layout kind and stow status                |
+## Window and pane keys
+
+| Key         | tmux                                 | niri                                     |
+| ----------- | ------------------------------------ | ---------------------------------------- |
+| `w a s d`   | focus pane                           | focus window / column                    |
+| `A` / `D`   | —                                    | first / last column (also `Home` / `End`) |
+| `q` / `e`   | previous / next window               | workspace up / down                      |
+| `Tab`       | last window                          | previous workspace                       |
+| `f` / `F`   | zoom pane / toggle status bar        | maximize column / fullscreen             |
+| `r` / `R`   | type into all panes / reload config  | next / previous preset width             |
+| `x` / `X`   | close pane (press twice) / detach    | close window / —                         |
+| `t` / `T`   | split right / split below            | terminal (tmux `main`) / terminal without tmux |
+| `v` / `V`   | window tree / popup shell            | overview / —                             |
+| `g` / `G`   | [sessionizer](#sessionizer) / new window | app launcher / —                     |
+| `Space`     | —                                    | empty workspace                          |
+| `b` / `B`   | [copy mode](#copy-mode) / paste      | screenshot region (also `Print` alone) / — |
+| `z`         | resize [mode](#modes)                | resize [mode](#modes)                    |
+| `c`         | rearrange [mode](#modes)             | rearrange [mode](#modes)                 |
+| `Grave`     | —                                    | system [mode](#system)                   |
+| `Esc`       | —                                    | let the app use `Super` keys (on/off)    |
+| `/`         | —                                    | show all shortcuts                       |
+
+niri's recent-window switchers are on `Alt+Tab` and `Alt+Grave` (same app only).
+
+## Modes
+
+A mode lets you press several keys without holding `Super` or repeating the prefix. `z` starts resize and `c` starts rearrange; in niri, release `Super` before the next key.
+
+- The same letter or `Esc` leaves, the other letter switches mode, and any unused key leaves without being typed.
+- The niri bar or tmux status line shows the active mode.
+- In niri, switch with the letter alone (`Super` + `z`/`c` stacks a second mode), and leave the mode before using the tmux prefix.
+
+### Resize
+
+| Key              | tmux                          | niri                          |
+| ---------------- | ----------------------------- | ----------------------------- |
+| `a` / `d`        | resize by 5 columns           | column width -10% / +10%      |
+| `w` / `s`        | resize by 3 rows              | window height -10% / +10%     |
+| `W A S D`        | bigger steps (15 columns / 10 rows) | 30% steps               |
+| `e`              | spread panes evenly           | use the free width            |
+| `r` / `R`        | next / previous layout        | preset window height (`r` only) |
+| `f`              | zoom pane                     | maximize window to edges      |
+
+### Rearrange
+
+| Key       | tmux                                 | niri                                              |
+| --------- | ------------------------------------ | ------------------------------------------------- |
+| `w a s d` | swap pane                            | move window / column, past edges to the next workspace or monitor |
+| `A` / `D` | move tmux window left / right        | move window into or out of a column, left / right |
+| `q` / `e` | send pane to previous / next window  | move column to workspace up / down                |
+| `Q` / `E` | pull pane from previous / next window | —                                                |
+| `r`       | rotate panes                         | center column                                     |
+| `b`       | move pane to its own window          | —                                                 |
+| `n` / `m` | —                                    | move column to first / last                       |
+| `g`       | —                                    | tabbed column                                     |
+| `v`       | —                                    | toggle floating                                   |
+| `f`       | —                                    | switch focus between floating and tiled           |
+| `t`       | —                                    | center visible columns                            |
+
+### System
+
+niri only: `Super` + `Grave`, then one key. Times out after 4 s.
+
+| Key | Action              | Key | Action                |
+| --- | ------------------- | --- | --------------------- |
+| `s` | settings            | `b` | screenshot screen     |
+| `c` | control center      | `w` | screenshot window     |
+| `t` | theme (wallpapers)  | `d` | display off           |
+| `x` | lock screen         |     |                       |
+| `q` | session menu        |     |                       |
+
+## niri mouse
+
+| Input                        | Action                                              |
+| ---------------------------- | --------------------------------------------------- |
+| `Super` + left-drag          | move window (right-click mid-drag floats)           |
+| `Super` + right-drag         | resize window                                       |
+| double-click left/right edge | expand column to full width                         |
+| double-click top/bottom edge | reset window height                                 |
+| `Super` + middle-drag        | sideways: scroll view / up-down: switch workspace   |
+| `Super` + wheel              | workspace up / down                                 |
+| `Super+Shift` + wheel        | focus column right / left                           |
+| top-left corner              | overview                                            |
+| drag a window in overview    | move it to another workspace                        |
+
+Emergency quit: `Ctrl+Alt+Delete`.
 
 ---
 
 ## tmux
 
-Prefix is the default `C-b` (kept explicit for the nested-SSH workflow).
+[Default tmux keys](https://man.openbsd.org/tmux.1#DEFAULT_KEY_BINDINGS) still work unless listed above. Also:
 
-### Bindings
+- `prefix y` / `prefix Y`: copy the visible pane / full scrollback
+- `Alt` + wheel: previous / next window
+- `Alt` + middle-click: pick something to paste
 
-| Key        | Action                                                       |
-| ---------- | ------------------------------------------------------------ |
-| `prefix r` | reload `~/.config/tmux/tmux.conf`                            |
-| `prefix f` | live session or project picker (`fzf`), else session tree  |
-| `prefix s` | list sessions (default)                                      |
-| `prefix L` | switch to last session (default)                             |
-| `prefix (` / `)` | previous / next session (default)                      |
-| `prefix d` | detach (over SSH this also logs out)                         |
-| `prefix ]` | paste buffer (current system clipboard, local only)          |
-| `C-b C-b`  | send prefix to the inner (server) tmux                       |
-| `F12`      | toggle passthrough to the inner tmux (nested over SSH)       |
-| `C-h/j/k/l` | select pane left / down / up / right (no prefix)            |
-| `M-h/j/k/l` | resize pane left / down / up / right (no prefix)            |
-| `prefix S` | toggle input broadcast across panes (synchronize-panes)      |
+### Copy mode
+
+Enter with `prefix b`. Search with `/` and `?`.
+
+| Key       | Action              |
+| --------- | ------------------- |
+| `w a s d` | move                |
+| `W A S D` | select              |
+| `q` / `e` | half page up / down |
+| `b`       | previous word       |
+| `x`       | select line         |
+| `v`       | start selection     |
+| `c` / `y` | copy and exit       |
+| `f`       | exit                |
 
 ### Sessionizer
 
-| Command                 | Action                                              |
-| ----------------------- | --------------------------------------------------- |
-| `tmux-sessionizer`      | pick a live session or project dir (depth 2)        |
-| `tmux-sessionizer <d>`  | create/switch to a session for `<d>`                |
-| `TMUX_SESSIONIZER_DEPTH`| control picker search depth                         |
+`prefix g` picks a session or project folder. Folders are searched 2 levels deep (`TMUX_SESSIONIZER_DEPTH` changes this). `tmux-sessionizer <dir>` opens that folder's session directly. Session names follow paths: `~/work/api` → `work/api`.
 
-Session names follow paths: `~/api` → `api`, `~/work/api` → `work/api`, `~` →
-`~`.
+### Over SSH
 
-### Nested over SSH
+SSH logins open tmux in a `main` session, or a new one if `main` is in use (`prefix g` switches back).
 
-Interactive SSH logins run `tmux-main`, which reuses a detached `main*` session
-or creates one. If another client still holds `main`, you start in your own
-session and can switch back to `main` with `prefix f`. Logging in from a local tmux creates a nested session.
-
-- A client attached over SSH shows a red `SSH` label and active-pane border.
-- `C-b C-b` sends the prefix inward; `F12` toggles passthrough (`OFF` shows
-  while on).
-- To paste the *local* clipboard into a remote pane, use alacritty's paste
-  keybind (`Ctrl+Shift+V`); copy goes the other way over OSC 52.
+- A red `SSH` label and pane border mark a remote session.
+- Connecting from inside a local tmux nests the two. Press the prefix twice to send it to the inner one, or `F12` to send all keys inward (`OFF` shows while active). The remote needs this same tmux config.
+- Paste your local clipboard with `Ctrl+Shift+V`.
 - For a plain shell without tmux: `ssh -t host bash --norc`.
 
 ---
 
-## keyd
+## kakoune
 
-Keyboard remapping daemon. Config: `_keyd/default.conf` → `/etc/keyd/default.conf`
-(linked by hand; see `_docs/setup.md`).
+In normal mode `w a s d` replace `h j k l`, with `Shift` reversed: lowercase extends the selection, uppercase moves. `Space` collapses the selection to the cursor.
 
-| Key        | Action                                    |
-| ---------- | ----------------------------------------- |
-| `capslock` | `control` when held, `escape` when tapped |
-| `esc`      | `capslock`                                |
+| Extend | Move | Replaced command is now on | Does                 |
+| ------ | ---- | -------------------------- | -------------------- |
+| `w`    | `W`  | `k`                        | next word            |
+| `a`    | `A`  | `h`                        | append               |
+| `s`    | `S`  | `j`                        | select regex matches |
+| `d`    | `D`  | `l`                        | delete               |
 
-Validate: `keyd check ~/dotfiles/_keyd/default.conf`. Reload after edits:
-`sudo keyd reload`.
+- `Alt` follows the same swap: `Alt+l` deletes without copying, `Alt+h` selects the whole object.
+- The goto (`g`) and view (`v`) menus also use `w a s d`, though they still list the default letters. Last buffer is `g h`; down one screen line is `g l`.
+- Object keys are unchanged (`Alt+i` then `w` is still "word").
+
+| Key / command  | Action                                      |
+| -------------- | ------------------------------------------- |
+| `#`            | toggle comment                              |
+| `:find <name>` | open a file, with completion                |
+| `:grep`        | search files                                |
+| `:git <sub>`   | `blame` / `status` / `log`                  |
+| `:new`         | open another window on the same session     |
+| `:ide [name]`  | two panes: `main`, and `tools` for grep/make |
+
+Git change markers and `.editorconfig` apply automatically when installed.

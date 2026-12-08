@@ -21,7 +21,7 @@ margin_ends = 1
 padding = 10
 position = "bottom"
 scale = 0.9500000067055225
-start = [ "launcher", "sysmon", "group:g1" ]
+start = [ "launcher", "sysmon", "group:g1", "mode" ]
 thickness = 40
 widget_spacing = 5
 
@@ -194,7 +194,22 @@ threshold = 46
 
 [plugins]
 auto_update = "official"
-enabled = [ "noctalia/wallhaven", "noctalia/wallpaper_depth" ]
+enabled = [ "noctalia/wallhaven", "noctalia/wallpaper_depth", "izarma/keyd-mode" ]
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/official-plugins"
+    name = "official"
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/community-plugins"
+    name = "community"
+
+    [[plugins.source]]
+    kind = "path"
+    location = "~/dotfiles/_noctalia-plugin/"
+    name = "keyd-mode"
 
 [shell]
 button_borders = false
@@ -257,6 +272,9 @@ glyph = "layout-grid-filled"
 
 [widget.media]
 hide_when_no_media = true
+
+[widget.mode]
+type = "izarma/keyd-mode:mode"
 
 [widget.wallhaven]
 type = "noctalia/wallhaven:wallhaven"

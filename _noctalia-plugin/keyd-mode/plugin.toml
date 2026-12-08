@@ -1,0 +1,18 @@
+id = "izarma/keyd-mode"
+name = "keyd mode"
+version = "0.1.0"
+plugin_api = 43
+author = "izarma"
+license = "MIT"
+dependencies = []
+tags = ["indicator", "bar", "keyboard"]
+icon = "keyboard"
+description = "Shows the active keyd mode (resize / rearrange / system) as a bar widget."
+
+[[widget]]
+id = "mode"
+entry = "widget.luau"
+
+[[service]]
+id = "watcher"
+entry = "service.luau"
