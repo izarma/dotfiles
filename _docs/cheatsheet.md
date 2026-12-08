@@ -1,5 +1,7 @@
 # Cheatsheet
 
+`Convention: lowercase = key, uppercase = Shift held + key`
+
 ## Window and pane keys
 
 - Chord with `Super` for niri
