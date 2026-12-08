@@ -65,7 +65,7 @@ Hold a key to repeat. For big changes use `Super` + right-drag. Fullscreen is
 | `w a s d` | move window / column (falls through edges)   |
 | `A` / `D` | consume or expel window left / right |
 | `q` / `e` | column to workspace up / down                |
-| `Home/End`| column to first / last (rare, so far keys)   |
+| `n` / `m` | column to first / last                        |
 | `g`       | tabbed column                                |
 | `v`       | toggle floating                              |
 | `f`       | focus floating / tiling                      |
